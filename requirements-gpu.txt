@@ -1,0 +1,19 @@
+# Dependencias para entrenar la CNN y el ViT en la computadora con GPU (GTX 1070, Python 3.12).
+# PyTorch se instala ANTES y por separado, con la versión de CUDA que todavía soporta Pascal:
+#   pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu118
+# Las versiones de numpy, pandas, scikit-learn y Pillow están fijas para que la partición
+# y las imágenes decodificadas sean idénticas a las de la laptop.
+numpy==2.3.5
+pandas==2.3.3
+scikit-learn==1.8.0
+scipy==1.16.3
+Pillow==12.0.0
+joblib==1.5.2
+matplotlib>=3.8
+seaborn>=0.13
+tqdm>=4.66
+scikit-image==0.26.0
+xgboost==3.4.1
+timm==1.0.31
+open_clip_torch==4.2.2
+jupyter>=1.0

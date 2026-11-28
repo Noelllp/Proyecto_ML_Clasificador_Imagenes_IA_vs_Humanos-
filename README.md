@@ -30,7 +30,8 @@ El dataset no se incluye en el repositorio. En [`data/README.md`](data/README.md
 │   ├── processed/      # archivos generados por los notebooks (no se suben)
 │   └── README.md       # instrucciones para obtener los datos
 ├── notebooks/
-│   └── 01_EDA_DeepGuardDB.ipynb   # análisis exploratorio
+│   ├── 1-analisis_exploratorio.ipynb   # análisis exploratorio
+│   └── _archivo/                       # versiones anteriores de los notebooks
 ├── src/
 │   ├── __init__.py
 │   └── config.py       # rutas y constantes compartidas
@@ -51,7 +52,7 @@ pip install -r requirements.txt
 jupyter lab
 ```
 
-Después abre `notebooks/01_EDA_DeepGuardDB.ipynb`. La primera ejecución completa tarda menos de un minuto en una máquina normal, ya que la mayor parte del análisis solo lee los encabezados de las imágenes y los cálculos pesados se hacen sobre una muestra.
+Después abre `notebooks/1-analisis_exploratorio.ipynb`. La primera ejecución completa tarda unos dos minutos, ya que la mayor parte del análisis solo lee los encabezados de las imágenes y los cálculos pesados se hacen sobre una muestra.
 
 ## Hallazgos principales del EDA
 
