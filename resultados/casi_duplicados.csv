@@ -1,0 +1,15 @@
+ruta_a,ruta_b,distancia,conjunto_a,conjunto_b,clase_a,clase_b,mismo_grupo
+DALLE_dataset/real/000000262229.jpg,SD_dataset/real/000000262229.jpg,2,test,test,real,real,True
+DALLE_dataset/real/000000262605.jpg,SD_dataset/real/000000262605.jpg,1,test,test,real,real,True
+DALLE_dataset/real/000000263735.jpg,SD_dataset/real/000000263735.jpg,0,test,test,real,real,True
+DALLE_dataset/fake/000000444831.jpg.png,IMAGEN_dataset/real/000000520036.jpg,19,test,train,fake,real,False
+DALLE_dataset/real/000000525211.jpg,GLIDE_dataset/real/000000525211.jpg,1,train,train,real,real,True
+DALLE_dataset/real/000000518823.jpg,IMAGEN_dataset/real/000000518823.jpg,1,train,train,real,real,True
+DALLE_dataset/real/000000519906.jpg,IMAGEN_dataset/real/000000519906.jpg,3,train,train,real,real,True
+DALLE_dataset/real/000000520000.jpg,IMAGEN_dataset/real/000000520000.jpg,1,train,train,real,real,True
+DALLE_dataset/real/000000261235.jpg,SD_dataset/real/000000261235.jpg,2,train,train,real,real,True
+IMAGEN_dataset/real/000000263323.jpg,SD_dataset/real/000000263323.jpg,1,train,train,real,real,True
+IMAGEN_dataset/real/000000525546.jpg,SD_dataset/real/000000525546.jpg,5,train,train,real,real,True
+DALLE_dataset/real/000000519181.jpg,IMAGEN_dataset/real/000000519181.jpg,5,val,val,real,real,True
+DALLE_dataset/real/000000257941.jpg,IMAGEN_dataset/real/000000257941.jpg,6,val,val,real,real,True
+IMAGEN_dataset/real/000000256814.jpg,SD_dataset/real/000000256814.jpg,0,val,val,real,real,True

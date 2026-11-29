@@ -1,0 +1,23 @@
+﻿.venv-gpu\Scripts\python.exe : Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN 
+to enable higher rate limits and faster downloads.
+En línea: 1 Carácter: 550
++ ... TEXITCODE"; .venv-gpu\Scripts\python.exe -u -m src.vit --nivel B *> r ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Warning: You ar...ster downloads.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Entrenando vit_small en cuda con 7,738 imágenes de train y 1,660 de validación
+Época  1 (cabeza) | pérdida train 0.4016 | pérdida val 0.2826 | AUC val 0.9597 | 1.5 min | mejor
+Época  2 (completo) | pérdida train 0.1402 | pérdida val 0.0722 | AUC val 0.9971 | 2.5 min | mejor
+Época  3 (completo) | pérdida train 0.0807 | pérdida val 0.0640 | AUC val 0.9975 | 2.5 min | mejor
+Época  4 (completo) | pérdida train 0.0469 | pérdida val 0.0520 | AUC val 0.9989 | 2.3 min | mejor
+Época  5 (completo) | pérdida train 0.0471 | pérdida val 0.0829 | AUC val 0.9963 | 2.4 min
+Época  6 (completo) | pérdida train 0.0467 | pérdida val 0.0690 | AUC val 0.9984 | 2.6 min
+Época  7 (completo) | pérdida train 0.0405 | pérdida val 0.0629 | AUC val 0.9980 | 2.4 min
+Early stopping: 3 épocas sin mejorar el AUC de validación
+      modelo     conjunto    n  accuracy  precision  recall  f1_macro  f1_ponderado  auc_roc
+vit_small_ft        train 7738    0.9898     0.9815  0.9984    0.9898        0.9898   0.9997
+vit_small_ft          val 1660    0.9789     0.9649  0.9940    0.9789        0.9789   0.9989
+vit_small_ft         test 1662    0.9687     0.9462  0.9940    0.9687        0.9687   0.9977
+vit_small_ft prueba_extra 1630    0.8840     0.8962  0.8687    0.8840        0.8840   0.9566
+Tiempo total: 18.6 min

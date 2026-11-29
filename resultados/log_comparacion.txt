@@ -1,0 +1,33 @@
+﻿Representantes elegidos por AUC en validación: SVM-RBF, ResNet-50, CLIP ViT-L/14 + MLP, ViT-Small (fine-tuning)
+                                    accuracy         f1_macro         auc_roc        
+conjunto                               train    test    train    test   train    test
+familia     modelo                                                                   
+Modelo base xgboost                   0.9999  0.8664   0.9999  0.8664  1.0000  0.9372
+            random_forest             0.9992  0.8460   0.9992  0.8460  1.0000  0.9268
+            svm_rbf                   0.9400  0.8779   0.9400  0.8778  0.9808  0.9449
+CNN         resnet50                  0.9816  0.9627   0.9816  0.9627  0.9993  0.9951
+ViT Nivel A dinov2_vits14_logistica   0.8435  0.8321   0.8435  0.8321  0.9246  0.9096
+            dinov2_vits14_mlp         0.9863  0.8724   0.9863  0.8724  0.9973  0.9379
+            clip_vitb16_logistica     0.9638  0.9501   0.9638  0.9501  0.9943  0.9901
+            clip_vitb16_mlp           0.9956  0.9573   0.9956  0.9573  0.9994  0.9916
+            clip_vitl14_logistica     0.9871  0.9639   0.9871  0.9639  0.9990  0.9948
+            clip_vitl14_mlp           0.9975  0.9705   0.9975  0.9705  0.9998  0.9955
+ViT Nivel B vit_small_ft              0.9898  0.9687   0.9898  0.9687  0.9997  0.9977
+svm_rbf sin SD: AUC 0.8319 (con los cuatro 0.9182) en 58 s
+svm_rbf sin DALLE3: AUC 0.9482 (con los cuatro 0.9675) en 184 s
+svm_rbf sin IMAGEN: AUC 0.8576 (con los cuatro 0.9559) en 235 s
+svm_rbf sin GLIDE: AUC 0.8990 (con los cuatro 0.9931) en 330 s
+clip_vitl14_logistica sin SD: AUC 0.9863 (con los cuatro 0.9934) en 11 s
+clip_vitl14_logistica sin DALLE3: AUC 0.9997 (con los cuatro 0.9996) en 5 s
+clip_vitl14_logistica sin IMAGEN: AUC 0.9808 (con los cuatro 0.9902) en 5 s
+clip_vitl14_logistica sin GLIDE: AUC 0.9436 (con los cuatro 0.9991) en 6 s
+clip_vitl14_mlp sin SD: AUC 0.9824 (con los cuatro 0.9938) en 53 s
+clip_vitl14_mlp sin DALLE3: AUC 0.9993 (con los cuatro 0.9999) en 60 s
+clip_vitl14_mlp sin IMAGEN: AUC 0.9811 (con los cuatro 0.9915) en 77 s
+clip_vitl14_mlp sin GLIDE: AUC 0.9454 (con los cuatro 0.9995) en 69 s
+LOGO terminado en 18.2 min
+generador_fuera        DALLE3   GLIDE  IMAGEN      SD
+modelo                                               
+clip_vitl14_logistica  0.9997  0.9436  0.9808  0.9863
+clip_vitl14_mlp        0.9993  0.9454  0.9811  0.9824
+svm_rbf                0.9482  0.8990  0.8576  0.8319

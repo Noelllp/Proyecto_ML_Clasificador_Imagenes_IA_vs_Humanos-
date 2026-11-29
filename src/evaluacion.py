@@ -117,6 +117,59 @@ def graficar_matrices_confusion(predicciones, titulo = '', umbral = 0.5):
     return fig
 
 
+def errores_mas_confiados(predicciones, n = 6, umbral = 0.5):
+    """
+    Función que encuentra los falsos positivos y falsos negativos en los que el modelo estaba más seguro
+
+    inputs:
+    --------
+        predicciones (pandas.DataFrame): Predicciones de un solo modelo con label y prob_fake
+        n (int): Número de errores de cada tipo
+        umbral (float): Probabilidad a partir de la cual se predice fake
+
+    outputs:
+    --------
+        pandas.DataFrame: Falsos positivos (reales con la prob_fake más alta) seguidos de falsos negativos (falsas con la más baja)
+    """
+    falsos_positivos = predicciones[(predicciones['label'] == 0) & (predicciones['prob_fake'] >= umbral)]
+    falsos_negativos = predicciones[(predicciones['label'] == 1) & (predicciones['prob_fake'] < umbral)]
+    falsos_positivos = falsos_positivos.nlargest(n, 'prob_fake').assign(error = 'Falso positivo')
+    falsos_negativos = falsos_negativos.nsmallest(n, 'prob_fake').assign(error = 'Falso negativo')
+    return pd.concat([falsos_positivos, falsos_negativos], ignore_index = True)
+
+
+def graficar_errores(errores, titulo = ''):
+    """
+    Función que muestra el recorte central de 224 de cada error, en una fila por tipo de error
+
+    inputs:
+    --------
+        errores (pandas.DataFrame): Salida de errores_mas_confiados
+        titulo (str): Título general de la figura
+
+    outputs:
+    --------
+        matplotlib.figure.Figure: La figura creada
+    """
+    from src.transformaciones import transformar
+
+    tipos = ['Falso positivo', 'Falso negativo']
+    columnas = max(1, errores['error'].value_counts().max())
+    fig = plt.figure(figsize = (2.6 * columnas, 6.2))
+    for fila, tipo in enumerate(tipos):
+        for k, (_, error) in enumerate(errores[errores['error'] == tipo].iterrows()):
+            plt.subplot(2, columnas, fila * columnas + k + 1)
+            plt.imshow(transformar(error['ruta']))
+            plt.title(f'{error["generador"]} · {error["clase"]}\nP(fake) = {error["prob_fake"]:.3f}', fontsize = 9)
+            plt.xticks([])
+            plt.yticks([])
+            if k == 0:
+                plt.ylabel(tipo, fontsize = 11)
+    plt.suptitle(titulo)
+    plt.tight_layout()
+    return fig
+
+
 def graficar_roc_pr(predicciones, titulo = ''):
     """
     Función que dibuja las curvas ROC y Precision-Recall de varios modelos superpuestas

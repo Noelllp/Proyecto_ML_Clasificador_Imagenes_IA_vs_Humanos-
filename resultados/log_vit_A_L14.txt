@@ -1,0 +1,44 @@
+﻿.venv-gpu\Scripts\python.exe : Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN 
+to enable higher rate limits and faster downloads.
+En línea: 1 Carácter: 379
++ ... NING = '1'; .venv-gpu\Scripts\python.exe -u -m src.vit --nivel A --ex ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Warning: You ar...ster downloads.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+C:\Users\Unredeemer\Desktop\Licenciatura\Proyecto_ML_Clasificador_Imagenes_IA_vs_Humanos-\.venv-gpu\Lib\site-packages\o
+pen_clip\factory.py:555: UserWarning: QuickGELU mismatch between final model config (quick_gelu=False) and pretrained 
+tag 'openai' (quick_gelu=True).
+  warnings.warn(
+clip_vitl14 train: (7738, 768) en 540 s
+clip_vitl14 val: (1660, 768) en 126 s
+clip_vitl14 test: (1662, 768) en 124 s
+clip_vitl14 prueba_extra: (1630, 768) en 125 s
+clip_vitl14_logistica: AUC en validación cruzada 0.9965 (18 s)
+clip_vitl14_mlp: AUC en validación cruzada 0.9967 (90 s)
+                 modelo     conjunto    n  accuracy  precision  recall  f1_macro  f1_ponderado  auc_roc
+dinov2_vits14_logistica        train 7738    0.8435     0.8457  0.8403    0.8435        0.8435   0.9246
+dinov2_vits14_logistica          val 1660    0.8277     0.8285  0.8265    0.8277        0.8277   0.9076
+dinov2_vits14_logistica         test 1662    0.8321     0.8294  0.8363    0.8321        0.8321   0.9096
+dinov2_vits14_logistica prueba_extra 1630    0.8319     0.8360  0.8258    0.8319        0.8319   0.9147
+      dinov2_vits14_mlp        train 7738    0.9863     0.9861  0.9866    0.9863        0.9863   0.9973
+      dinov2_vits14_mlp          val 1660    0.8584     0.8537  0.8651    0.8584        0.8584   0.9342
+      dinov2_vits14_mlp         test 1662    0.8724     0.8663  0.8809    0.8724        0.8724   0.9379
+      dinov2_vits14_mlp prueba_extra 1630    0.8209     0.8314  0.8049    0.8208        0.8208   0.9154
+  clip_vitb16_logistica        train 7738    0.9638     0.9655  0.9620    0.9638        0.9638   0.9943
+  clip_vitb16_logistica          val 1660    0.9614     0.9614  0.9614    0.9614        0.9614   0.9930
+  clip_vitb16_logistica         test 1662    0.9501     0.9463  0.9543    0.9501        0.9501   0.9901
+  clip_vitb16_logistica prueba_extra 1630    0.9178     0.9039  0.9350    0.9178        0.9178   0.9782
+        clip_vitb16_mlp        train 7738    0.9956     0.9951  0.9961    0.9956        0.9956   0.9994
+        clip_vitb16_mlp          val 1660    0.9651     0.9651  0.9651    0.9651        0.9651   0.9941
+        clip_vitb16_mlp         test 1662    0.9573     0.9450  0.9711    0.9573        0.9573   0.9916
+        clip_vitb16_mlp prueba_extra 1630    0.9080     0.9130  0.9018    0.9080        0.9080   0.9676
+  clip_vitl14_logistica        train 7738    0.9871     0.9871  0.9871    0.9871        0.9871   0.9990
+  clip_vitl14_logistica          val 1660    0.9633     0.9529  0.9747    0.9632        0.9632   0.9950
+  clip_vitl14_logistica         test 1662    0.9639     0.9628  0.9651    0.9639        0.9639   0.9948
+  clip_vitl14_logistica prueba_extra 1630    0.9429     0.9237  0.9656    0.9429        0.9429   0.9863
+        clip_vitl14_mlp        train 7738    0.9975     0.9977  0.9974    0.9975        0.9975   0.9998
+        clip_vitl14_mlp          val 1660    0.9693     0.9642  0.9747    0.9693        0.9693   0.9957
+        clip_vitl14_mlp         test 1662    0.9705     0.9722  0.9687    0.9705        0.9705   0.9955
+        clip_vitl14_mlp prueba_extra 1630    0.9344     0.9255  0.9448    0.9343        0.9343   0.9809
+Tiempo total: 17.2 min

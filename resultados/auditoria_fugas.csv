@@ -1,0 +1,11 @@
+revision,resultado
+Grupos (foto real) en más de un conjunto,0.0
+Parejas real/fake separadas en conjuntos distintos,0.0
+Archivos idénticos (MD5) en más de un conjunto,0.0
+Casi duplicados en conjuntos distintos,1.0
+Casi duplicados en conjuntos distintos y de la misma clase,0.0
+Falsas en PNG o WEBP (todas las reales son JPEG),378.0
+Reales que no son de 512×512 (ninguna falsa lo es),18.0
+"AUC de un bosque con metadatos (peso, cuantización, formato y modo)",0.6561
+"AUC de un bosque con metadatos (cuantización, formato y modo)",0.5356
+AUC de un bosque con metadatos (solo el peso),0.5955
