@@ -1,0 +1,74 @@
+﻿.venv-gpu\Scripts\python.exe : Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN 
+to enable higher rate limits and faster downloads.
+En línea: 1 Carácter: 432
++ ... TEXITCODE"; .venv-gpu\Scripts\python.exe -u -m src.vit --nivel A *> r ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Warning: You ar...ster downloads.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+C:\Users\Unredeemer\Desktop\Licenciatura\Proyecto_ML_Clasificador_Imagenes_IA_vs_Humanos-\.venv-gpu\Lib\site-packages\h
+uggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to 
+efficiently store duplicated files but your machine does not support them in 
+C:\Users\Unredeemer\.cache\huggingface\hub. Caching files will still work but in a degraded version that might require 
+more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment 
+variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In 
+order to activate developer mode, see this article: 
+https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+C:\Users\Unredeemer\Desktop\Licenciatura\Proyecto_ML_Clasificador_Imagenes_IA_vs_Humanos-\.venv-gpu\Lib\site-packages\h
+uggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to 
+efficiently store duplicated files but your machine does not support them in 
+C:\Users\Unredeemer\.cache\huggingface\hub\models--timm--vit_small_patch14_dinov2.lvd142m. Caching files will still 
+work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the 
+`HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see 
+https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In 
+order to activate developer mode, see this article: 
+https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+dinov2_vits14 train: (7738, 384) en 66 s
+dinov2_vits14 val: (1660, 384) en 34 s
+dinov2_vits14 test: (1662, 384) en 33 s
+dinov2_vits14 prueba_extra: (1630, 384) en 39 s
+dinov2_vits14_logistica: AUC en validación cruzada 0.9030 (15 s)
+dinov2_vits14_mlp: AUC en validación cruzada 0.9305 (52 s)
+C:\Users\Unredeemer\Desktop\Licenciatura\Proyecto_ML_Clasificador_Imagenes_IA_vs_Humanos-\.venv-gpu\Lib\site-packages\h
+uggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to 
+efficiently store duplicated files but your machine does not support them in 
+C:\Users\Unredeemer\.cache\huggingface\hub\models--timm--vit_base_patch16_clip_224.openai. Caching files will still 
+work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the 
+`HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see 
+https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In 
+order to activate developer mode, see this article: 
+https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+C:\Users\Unredeemer\Desktop\Licenciatura\Proyecto_ML_Clasificador_Imagenes_IA_vs_Humanos-\.venv-gpu\Lib\site-packages\o
+pen_clip\factory.py:555: UserWarning: QuickGELU mismatch between final model config (quick_gelu=False) and pretrained 
+tag 'openai' (quick_gelu=True).
+  warnings.warn(
+clip_vitb16 train: (7738, 512) en 166 s
+clip_vitb16 val: (1660, 512) en 56 s
+clip_vitb16 test: (1662, 512) en 54 s
+clip_vitb16 prueba_extra: (1630, 512) en 55 s
+clip_vitb16_logistica: AUC en validación cruzada 0.9888 (16 s)
+clip_vitb16_mlp: AUC en validación cruzada 0.9904 (57 s)
+                 modelo     conjunto    n  accuracy  precision  recall  f1_macro  f1_ponderado  auc_roc
+dinov2_vits14_logistica        train 7738    0.8435     0.8457  0.8403    0.8435        0.8435   0.9246
+dinov2_vits14_logistica          val 1660    0.8277     0.8285  0.8265    0.8277        0.8277   0.9076
+dinov2_vits14_logistica         test 1662    0.8321     0.8294  0.8363    0.8321        0.8321   0.9096
+dinov2_vits14_logistica prueba_extra 1630    0.8319     0.8360  0.8258    0.8319        0.8319   0.9147
+      dinov2_vits14_mlp        train 7738    0.9863     0.9861  0.9866    0.9863        0.9863   0.9973
+      dinov2_vits14_mlp          val 1660    0.8584     0.8537  0.8651    0.8584        0.8584   0.9342
+      dinov2_vits14_mlp         test 1662    0.8724     0.8663  0.8809    0.8724        0.8724   0.9379
+      dinov2_vits14_mlp prueba_extra 1630    0.8209     0.8314  0.8049    0.8208        0.8208   0.9154
+  clip_vitb16_logistica        train 7738    0.9638     0.9655  0.9620    0.9638        0.9638   0.9943
+  clip_vitb16_logistica          val 1660    0.9614     0.9614  0.9614    0.9614        0.9614   0.9930
+  clip_vitb16_logistica         test 1662    0.9501     0.9463  0.9543    0.9501        0.9501   0.9901
+  clip_vitb16_logistica prueba_extra 1630    0.9178     0.9039  0.9350    0.9178        0.9178   0.9782
+        clip_vitb16_mlp        train 7738    0.9956     0.9951  0.9961    0.9956        0.9956   0.9994
+        clip_vitb16_mlp          val 1660    0.9651     0.9651  0.9651    0.9651        0.9651   0.9941
+        clip_vitb16_mlp         test 1662    0.9573     0.9450  0.9711    0.9573        0.9573   0.9916
+        clip_vitb16_mlp prueba_extra 1630    0.9080     0.9130  0.9018    0.9080        0.9080   0.9676
+Tiempo total: 10.8 min

@@ -1,0 +1,40 @@
+﻿Downloading: "https://download.pytorch.org/models/resnet50-11ad3fa6.pth" to C:\Users\Unredeemer/.cache\torch\hub\checkpoints\resnet50-11ad3fa6.pth
+.venv-gpu\Scripts\python.exe : 
+En línea: 1 Carácter: 335
++ ...  = 'utf-8'; .venv-gpu\Scripts\python.exe -u -m src.cnn *> resultados\ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  0%|          | 0.00/97.8M [00:00<?, ?B/s]
+  3%|▎         | 2.88M/97.8M [00:00<00:03, 30.1MB/s]
+ 11%|█▏        | 11.1M/97.8M [00:00<00:01, 63.2MB/s]
+ 21%|██▏       | 20.9M/97.8M [00:00<00:01, 80.5MB/s]
+ 31%|███▏      | 30.6M/97.8M [00:00<00:00, 89.0MB/s]
+ 41%|████      | 40.2M/97.8M [00:00<00:00, 93.3MB/s]
+ 51%|█████     | 49.9M/97.8M [00:00<00:00, 95.7MB/s]
+ 60%|██████    | 59.1M/97.8M [00:00<00:00, 96.1MB/s]
+ 71%|███████   | 69.0M/97.8M [00:00<00:00, 98.3MB/s]
+ 80%|████████  | 78.5M/97.8M [00:00<00:00, 98.6MB/s]
+ 90%|█████████ | 88.1M/97.8M [00:01<00:00, 99.3MB/s]
+100%|█████████▉| 97.8M/97.8M [00:01<00:00, 99.5MB/s]
+100%|██████████| 97.8M/97.8M [00:01<00:00, 92.8MB/s]
+Entrenando resnet50 en cuda con 7,738 imágenes de train y 1,660 de validación
+Época  1 (cabeza) | pérdida train 0.5427 | pérdida val 0.4634 | AUC val 0.8891 | 1.3 min | mejor
+Época  2 (completo) | pérdida train 0.4003 | pérdida val 0.3087 | AUC val 0.9570 | 2.3 min | mejor
+Época  3 (completo) | pérdida train 0.2784 | pérdida val 0.2072 | AUC val 0.9796 | 2.4 min | mejor
+Época  4 (completo) | pérdida train 0.2064 | pérdida val 0.1604 | AUC val 0.9870 | 2.4 min | mejor
+Época  5 (completo) | pérdida train 0.1648 | pérdida val 0.1261 | AUC val 0.9910 | 2.4 min | mejor
+Época  6 (completo) | pérdida train 0.1360 | pérdida val 0.1162 | AUC val 0.9927 | 2.4 min | mejor
+Época  7 (completo) | pérdida train 0.1160 | pérdida val 0.1056 | AUC val 0.9938 | 2.4 min | mejor
+Época  8 (completo) | pérdida train 0.1106 | pérdida val 0.0887 | AUC val 0.9950 | 2.3 min | mejor
+Época  9 (completo) | pérdida train 0.0983 | pérdida val 0.0791 | AUC val 0.9960 | 2.3 min | mejor
+Época 10 (completo) | pérdida train 0.0900 | pérdida val 0.0912 | AUC val 0.9961 | 2.4 min | mejor
+Entrenamiento terminado en 22.7 min
+Prediciendo los cuatro conjuntos en cuda
+  modelo     conjunto    n  accuracy  precision  recall  f1_macro  f1_ponderado  auc_roc
+resnet50        train 7738    0.9816     0.9665  0.9979    0.9816        0.9816   0.9993
+resnet50          val 1660    0.9687     0.9471  0.9928    0.9687        0.9687   0.9961
+resnet50         test 1662    0.9627     0.9345  0.9952    0.9627        0.9627   0.9951
+resnet50 prueba_extra 1630    0.8387     0.8202  0.8675    0.8385        0.8385   0.9282
+Tiempo total: 25.1 min
