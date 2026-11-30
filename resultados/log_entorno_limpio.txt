@@ -1,0 +1,146 @@
+﻿Pasos: datos, baseline, cnn, vit, evaluacion | recalcular: False | GPU disponible: True | semilla: 42
+
+############################## Paso: datos ##############################
+clase         fake  real
+conjunto                
+prueba_extra   815   815
+test           831   831
+train         3869  3869
+val            830   830
+Huella de la partición: 79484158318de0d31cd4d71cb066f65e
+
+############################## Paso: baseline ##############################
+       modelo     conjunto    n  accuracy  precision  recall  f1_macro  f1_ponderado  auc_roc
+      xgboost        train 7738    0.9999     0.9997  1.0000    0.9999        0.9999   1.0000
+      xgboost          val 1660    0.8699     0.8646  0.8771    0.8699        0.8699   0.9475
+      xgboost         test 1662    0.8664     0.8621  0.8724    0.8664        0.8664   0.9372
+      xgboost prueba_extra 1630    0.7380     0.7756  0.6699    0.7368        0.7368   0.8405
+random_forest        train 7738    0.9992     0.9992  0.9992    0.9992        0.9992   1.0000
+random_forest          val 1660    0.8518     0.8452  0.8614    0.8518        0.8518   0.9329
+random_forest         test 1662    0.8460     0.8419  0.8520    0.8460        0.8460   0.9268
+random_forest prueba_extra 1630    0.7405     0.7634  0.6969    0.7400        0.7400   0.8186
+      svm_rbf        train 7738    0.9400     0.9316  0.9499    0.9400        0.9400   0.9808
+      svm_rbf          val 1660    0.8837     0.8743  0.8964    0.8837        0.8837   0.9481
+      svm_rbf         test 1662    0.8779     0.8703  0.8881    0.8778        0.8778   0.9449
+      svm_rbf prueba_extra 1630    0.7337     0.7789  0.6528    0.7320        0.7320   0.8001
+
+############################## Paso: cnn ##############################
+Se usa el checkpoint existente C:\Users\Unredeemer\Desktop\Licenciatura\Proyecto_ML_Clasificador_Imagenes_IA_vs_Humanos-\models\cnn_resnet50.pt
+Prediciendo los cuatro conjuntos en cuda
+  modelo     conjunto    n  accuracy  precision  recall  f1_macro  f1_ponderado  auc_roc
+resnet50        train 7738    0.9816     0.9665  0.9979    0.9816        0.9816   0.9993
+resnet50          val 1660    0.9687     0.9471  0.9928    0.9687        0.9687   0.9961
+resnet50         test 1662    0.9627     0.9345  0.9952    0.9627        0.9627   0.9951
+resnet50 prueba_extra 1630    0.8387     0.8202  0.8675    0.8385        0.8385   0.9282
+Tiempo total: 2.4 min
+
+############################## Paso: vit ##############################
+                 modelo     conjunto    n  accuracy  precision  recall  f1_macro  f1_ponderado  auc_roc
+dinov2_vits14_logistica        train 7738    0.8435     0.8457  0.8403    0.8435        0.8435   0.9246
+dinov2_vits14_logistica          val 1660    0.8277     0.8285  0.8265    0.8277        0.8277   0.9076
+dinov2_vits14_logistica         test 1662    0.8321     0.8294  0.8363    0.8321        0.8321   0.9096
+dinov2_vits14_logistica prueba_extra 1630    0.8319     0.8360  0.8258    0.8319        0.8319   0.9147
+      dinov2_vits14_mlp        train 7738    0.9863     0.9861  0.9866    0.9863        0.9863   0.9973
+      dinov2_vits14_mlp          val 1660    0.8584     0.8537  0.8651    0.8584        0.8584   0.9342
+      dinov2_vits14_mlp         test 1662    0.8724     0.8663  0.8809    0.8724        0.8724   0.9379
+      dinov2_vits14_mlp prueba_extra 1630    0.8209     0.8314  0.8049    0.8208        0.8208   0.9154
+  clip_vitb16_logistica        train 7738    0.9638     0.9655  0.9620    0.9638        0.9638   0.9943
+  clip_vitb16_logistica          val 1660    0.9614     0.9614  0.9614    0.9614        0.9614   0.9930
+  clip_vitb16_logistica         test 1662    0.9501     0.9463  0.9543    0.9501        0.9501   0.9901
+  clip_vitb16_logistica prueba_extra 1630    0.9178     0.9039  0.9350    0.9178        0.9178   0.9782
+        clip_vitb16_mlp        train 7738    0.9956     0.9951  0.9961    0.9956        0.9956   0.9994
+        clip_vitb16_mlp          val 1660    0.9651     0.9651  0.9651    0.9651        0.9651   0.9941
+        clip_vitb16_mlp         test 1662    0.9573     0.9450  0.9711    0.9573        0.9573   0.9916
+        clip_vitb16_mlp prueba_extra 1630    0.9080     0.9130  0.9018    0.9080        0.9080   0.9676
+  clip_vitl14_logistica        train 7738    0.9871     0.9871  0.9871    0.9871        0.9871   0.9990
+  clip_vitl14_logistica          val 1660    0.9633     0.9529  0.9747    0.9632        0.9632   0.9950
+  clip_vitl14_logistica         test 1662    0.9639     0.9628  0.9651    0.9639        0.9639   0.9948
+  clip_vitl14_logistica prueba_extra 1630    0.9429     0.9237  0.9656    0.9429        0.9429   0.9863
+        clip_vitl14_mlp        train 7738    0.9975     0.9977  0.9974    0.9975        0.9975   0.9998
+        clip_vitl14_mlp          val 1660    0.9693     0.9642  0.9747    0.9693        0.9693   0.9957
+        clip_vitl14_mlp         test 1662    0.9705     0.9722  0.9687    0.9705        0.9705   0.9955
+        clip_vitl14_mlp prueba_extra 1630    0.9344     0.9255  0.9448    0.9343        0.9343   0.9809
+      modelo     conjunto    n  accuracy  precision  recall  f1_macro  f1_ponderado  auc_roc
+vit_small_ft        train 7738    0.9898     0.9815  0.9984    0.9898        0.9898   0.9997
+vit_small_ft          val 1660    0.9789     0.9649  0.9940    0.9789        0.9789   0.9989
+vit_small_ft         test 1662    0.9687     0.9462  0.9940    0.9687        0.9687   0.9977
+vit_small_ft prueba_extra 1630    0.8840     0.8962  0.8687    0.8840        0.8840   0.9566
+Tiempo total: 2.4 min
+
+############################## Paso: evaluacion ##############################
+Representantes elegidos por AUC en validación: SVM-RBF, ResNet-50, CLIP ViT-L/14 + MLP, ViT-Small (fine-tuning)
+                                    accuracy         f1_macro         auc_roc        
+conjunto                               train    test    train    test   train    test
+familia     modelo                                                                   
+Modelo base xgboost                   0.9999  0.8664   0.9999  0.8664  1.0000  0.9372
+            random_forest             0.9992  0.8460   0.9992  0.8460  1.0000  0.9268
+            svm_rbf                   0.9400  0.8779   0.9400  0.8778  0.9808  0.9449
+CNN         resnet50                  0.9816  0.9627   0.9816  0.9627  0.9993  0.9951
+ViT Nivel A dinov2_vits14_logistica   0.8435  0.8321   0.8435  0.8321  0.9246  0.9096
+            dinov2_vits14_mlp         0.9863  0.8724   0.9863  0.8724  0.9973  0.9379
+            clip_vitb16_logistica     0.9638  0.9501   0.9638  0.9501  0.9943  0.9901
+            clip_vitb16_mlp           0.9956  0.9573   0.9956  0.9573  0.9994  0.9916
+            clip_vitl14_logistica     0.9871  0.9639   0.9871  0.9639  0.9990  0.9948
+            clip_vitl14_mlp           0.9975  0.9705   0.9975  0.9705  0.9998  0.9955
+ViT Nivel B vit_small_ft              0.9898  0.9687   0.9898  0.9687  0.9997  0.9977
+
+LOGO ya está en caché (usa --recalcular para repetirlo)
+generador_fuera        DALLE3   GLIDE  IMAGEN      SD
+modelo                                               
+clip_vitl14_logistica  0.9997  0.9436  0.9808  0.9863
+clip_vitl14_mlp        0.9993  0.9454  0.9811  0.9824
+svm_rbf                0.9482  0.8990  0.8576  0.8319
+                                                           revision  resultado
+                           Grupos (foto real) en más de un conjunto     0.0000
+                 Parejas real/fake separadas en conjuntos distintos     0.0000
+                     Archivos idénticos (MD5) en más de un conjunto     0.0000
+                             Casi duplicados en conjuntos distintos     1.0000
+         Casi duplicados en conjuntos distintos y de la misma clase     0.0000
+                   Falsas en PNG o WEBP (todas las reales son JPEG)   378.0000
+                 Reales que no son de 512×512 (ninguna falsa lo es)    18.0000
+AUC de un bosque con metadatos (peso, cuantización, formato y modo)     0.6561
+      AUC de un bosque con metadatos (cuantización, formato y modo)     0.5356
+                      AUC de un bosque con metadatos (solo el peso)     0.5955
+
+AUC por perturbación
+perturbacion           original  jpeg75  reescalado  desenfoque
+modelo                                                         
+clip_vitl14_logistica    0.9948  0.9845      0.9895      0.9406
+clip_vitl14_mlp          0.9955  0.9853      0.9908      0.9414
+resnet50                 0.9951  0.9917      0.9920      0.8635
+svm_rbf                  0.9449  0.9342      0.9335      0.7171
+vit_small_ft             0.9977  0.9956      0.9963      0.9566
+
+Porcentaje de reales clasificadas como fake
+evaluacion                       train                           val y test                    
+tipo_real             reescalada a 512 resolución original reescalada a 512 resolución original
+modelo                                                                                         
+clip_vitl14_logistica            0.013               0.000            0.042               0.143
+clip_vitl14_mlp                  0.002               0.000            0.031               0.143
+resnet50                         0.034               0.364            0.060               0.714
+svm_rbf                          0.069               0.182            0.129               0.571
+vit_small_ft                     0.019               0.091            0.043               0.857
+
+Tiempo por paso: datos 0.3 min, baseline 0.2 min, cnn 2.4 min, vit 2.4 min, evaluacion 0.3 min
+
+====================================================================================================
+Tabla comparativa final: métricas obligatorias en entrenamiento y prueba
+====================================================================================================
+                                    accuracy         precision          recall         f1_macro         f1_ponderado         auc_roc        
+                                       train    test     train    test   train    test    train    test        train    test   train    test
+familia     modelo                                                                                                                          
+Modelo base XGBoost                   0.9999  0.8664    0.9997  0.8621  1.0000  0.8724   0.9999  0.8664       0.9999  0.8664  1.0000  0.9372
+            Random Forest             0.9992  0.8460    0.9992  0.8419  0.9992  0.8520   0.9992  0.8460       0.9992  0.8460  1.0000  0.9268
+            SVM-RBF                   0.9400  0.8779    0.9316  0.8703  0.9499  0.8881   0.9400  0.8778       0.9400  0.8778  0.9808  0.9449
+CNN         ResNet-50                 0.9816  0.9627    0.9665  0.9345  0.9979  0.9952   0.9816  0.9627       0.9816  0.9627  0.9993  0.9951
+ViT Nivel A DINOv2 ViT-S/14 + LR      0.8435  0.8321    0.8457  0.8294  0.8403  0.8363   0.8435  0.8321       0.8435  0.8321  0.9246  0.9096
+            DINOv2 ViT-S/14 + MLP     0.9863  0.8724    0.9861  0.8663  0.9866  0.8809   0.9863  0.8724       0.9863  0.8724  0.9973  0.9379
+            CLIP ViT-B/16 + LR        0.9638  0.9501    0.9655  0.9463  0.9620  0.9543   0.9638  0.9501       0.9638  0.9501  0.9943  0.9901
+            CLIP ViT-B/16 + MLP       0.9956  0.9573    0.9951  0.9450  0.9961  0.9711   0.9956  0.9573       0.9956  0.9573  0.9994  0.9916
+            CLIP ViT-L/14 + LR        0.9871  0.9639    0.9871  0.9628  0.9871  0.9651   0.9871  0.9639       0.9871  0.9639  0.9990  0.9948
+            CLIP ViT-L/14 + MLP       0.9975  0.9705    0.9977  0.9722  0.9974  0.9687   0.9975  0.9705       0.9975  0.9705  0.9998  0.9955
+ViT Nivel B ViT-Small (fine-tuning)   0.9898  0.9687    0.9815  0.9462  0.9984  0.9940   0.9898  0.9687       0.9898  0.9687  0.9997  0.9977
+
+Representante de cada familia según el AUC de validación: SVM-RBF, ResNet-50, CLIP ViT-L/14 + MLP, ViT-Small (fine-tuning)
+Mayor AUC de validación: ViT-Small (fine-tuning)
+Mayor AUC en las resoluciones no vistas (prueba_extra): CLIP ViT-L/14 + LR (0.9863)

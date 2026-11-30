@@ -169,6 +169,32 @@ def predecir(ajustados, datos):
     return pd.concat(tablas, ignore_index = True)
 
 
+def ejecutar(recalcular = False):
+    """
+    Función que entrena el modelo base completo (o lee los modelos guardados) y guarda sus métricas y predicciones
+
+    inputs:
+    --------
+        recalcular (bool): True para ignorar las cachés de características y modelos
+
+    outputs:
+    --------
+        pandas.DataFrame: Métricas por modelo y conjunto
+    """
+    _, datos = cargar_datos(recalcular = recalcular)
+    X_train, y_train, filas_train = datos['train']
+    ajustados = ajustar_modelos(X_train, y_train, pliegues_por_grupo(filas_train), recalcular = recalcular)
+
+    predicciones = predecir(ajustados, datos)
+    generales, por_generador = resumir_metricas(predicciones)
+    RESULTADOS_DIR.mkdir(parents = True, exist_ok = True)
+    generales.to_csv(RESULTADOS_DIR / 'baseline.csv', index = False)
+    por_generador.to_csv(RESULTADOS_DIR / 'baseline_por_generador.csv', index = False)
+    predicciones.to_csv(RESULTADOS_DIR / 'predicciones_baseline.csv', index = False)
+    print(generales.round(4).to_string(index = False))
+    return generales
+
+
 def main():
     """
     Función que entrena el modelo base completo y guarda sus métricas y predicciones
@@ -184,18 +210,7 @@ def main():
     parser = argparse.ArgumentParser(description = 'Entrena el modelo base con características hechas a mano')
     parser.add_argument('--recalcular', action = 'store_true', help = 'Ignora las cachés de características y modelos')
     args = parser.parse_args()
-
-    _, datos = cargar_datos(recalcular = args.recalcular)
-    X_train, y_train, filas_train = datos['train']
-    ajustados = ajustar_modelos(X_train, y_train, pliegues_por_grupo(filas_train), recalcular = args.recalcular)
-
-    predicciones = predecir(ajustados, datos)
-    generales, por_generador = resumir_metricas(predicciones)
-    RESULTADOS_DIR.mkdir(parents = True, exist_ok = True)
-    generales.to_csv(RESULTADOS_DIR / 'baseline.csv', index = False)
-    por_generador.to_csv(RESULTADOS_DIR / 'baseline_por_generador.csv', index = False)
-    predicciones.to_csv(RESULTADOS_DIR / 'predicciones_baseline.csv', index = False)
-    print(generales.round(4).to_string(index = False))
+    ejecutar(recalcular = args.recalcular)
 
 
 if __name__ == '__main__':

@@ -1,16 +1,30 @@
-numpy>=2.0
-pandas>=2.2
-matplotlib>=3.8
-seaborn>=0.13
-Pillow>=10.0
-tqdm>=4.66
-scikit-learn>=1.5
-jupyter>=1.0
-scipy>=1.14
-joblib>=1.4
-scikit-image>=0.25
-xgboost>=3.0
-torch>=2.6
-torchvision>=0.21
-timm>=1.0
-open_clip_torch>=3.0
+# Dependencias del proyecto con las versiones exactas usadas para producir resultados/ (Python 3.12).
+# PyTorch se instala con CUDA 11.8, la última versión con soporte para GPU Pascal como la GTX 1070.
+# Las ruedas cu118 también funcionan sin GPU (en CPU) en Windows y Linux.
+#
+#   python -m pip install -r requirements.txt
+#
+--extra-index-url https://download.pytorch.org/whl/cu118
+torch==2.7.1+cu118
+torchvision==0.22.1+cu118
+
+# Manejo de datos y modelos tradicionales
+numpy==2.3.5
+pandas==2.3.3
+scipy==1.16.3
+scikit-learn==1.8.0
+scikit-image==0.26.0
+xgboost==3.4.1
+joblib==1.5.2
+pillow==12.0.0
+tqdm==4.70.1
+
+# Modelos preentrenados (ResNet-50 viene de torchvision)
+timm==1.0.31
+open_clip_torch==4.2.2
+
+# Visualización y notebooks
+matplotlib==3.11.2
+seaborn==0.13.2
+jupyter==1.1.1
+nbconvert==7.17.2

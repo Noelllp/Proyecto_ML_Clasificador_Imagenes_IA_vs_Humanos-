@@ -185,6 +185,41 @@ def nivel_b(particion, carpeta_modelos, carpeta_resultados, recalcular = False, 
     print(generales.round(4).to_string(index = False))
 
 
+def ejecutar(nivel = 'A', extractores = ('dinov2_vits14', 'clip_vitb16'), epocas = None, workers = 4,
+             recalcular = False, prueba = False):
+    """
+    Función que ejecuta el Nivel A, el Nivel B o ambos
+
+    inputs:
+    --------
+        nivel (str): 'A', 'B' o 'AB'
+        extractores (list): Llaves de EXTRACTORES para el Nivel A
+        epocas (int): Máximo de épocas del Nivel B, por defecto el de CONFIG_VIT
+        workers (int): Procesos que leen imágenes
+        recalcular (bool): True para ignorar embeddings, modelos y checkpoints guardados
+        prueba (bool): True para una prueba de humo con pocas imágenes y sin pesos preentrenados
+
+    outputs:
+    --------
+        None
+    """
+    fijar_semillas()
+    particion = cargar_particion()
+    carpeta_modelos = PROCESSED_DIR / 'prueba' if prueba else MODELS_DIR
+    carpeta_resultados = PROCESSED_DIR / 'prueba' if prueba else RESULTADOS_DIR
+    carpeta_modelos.mkdir(parents = True, exist_ok = True)
+    carpeta_resultados.mkdir(parents = True, exist_ok = True)
+    if prueba:
+        particion = particion.groupby(['conjunto', 'generador', 'clase'], group_keys = False).head(12)
+
+    inicio = time.time()
+    if 'A' in nivel:
+        nivel_a(particion, list(extractores), carpeta_modelos, carpeta_resultados, recalcular, prueba, workers)
+    if 'B' in nivel:
+        nivel_b(particion, carpeta_modelos, carpeta_resultados, recalcular, prueba, workers, epocas)
+    print(f'Tiempo total: {(time.time() - inicio) / 60:.1f} min')
+
+
 def main():
     """
     Función que ejecuta el Nivel A, el Nivel B o ambos desde la terminal
@@ -206,22 +241,7 @@ def main():
     parser.add_argument('--recalcular', action = 'store_true', help = 'Ignora embeddings, modelos y checkpoints guardados')
     parser.add_argument('--prueba', action = 'store_true', help = 'Prueba de humo con pocas imágenes y sin pesos preentrenados')
     args = parser.parse_args()
-
-    fijar_semillas()
-    particion = cargar_particion()
-    carpeta_modelos = PROCESSED_DIR / 'prueba' if args.prueba else MODELS_DIR
-    carpeta_resultados = PROCESSED_DIR / 'prueba' if args.prueba else RESULTADOS_DIR
-    carpeta_modelos.mkdir(parents = True, exist_ok = True)
-    carpeta_resultados.mkdir(parents = True, exist_ok = True)
-    if args.prueba:
-        particion = particion.groupby(['conjunto', 'generador', 'clase'], group_keys = False).head(12)
-
-    inicio = time.time()
-    if 'A' in args.nivel:
-        nivel_a(particion, args.extractores, carpeta_modelos, carpeta_resultados, args.recalcular, args.prueba, args.workers)
-    if 'B' in args.nivel:
-        nivel_b(particion, carpeta_modelos, carpeta_resultados, args.recalcular, args.prueba, args.workers, args.epocas)
-    print(f'Tiempo total: {(time.time() - inicio) / 60:.1f} min')
+    ejecutar(args.nivel, args.extractores, args.epocas, args.workers, args.recalcular, args.prueba)
 
 
 if __name__ == '__main__':

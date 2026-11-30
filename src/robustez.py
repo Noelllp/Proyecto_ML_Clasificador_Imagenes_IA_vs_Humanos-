@@ -351,9 +351,40 @@ def revisar_reales_nativas(carpeta = RESULTADOS_DIR):
             .reset_index())
 
 
-def main():
+def ejecutar(recalcular = False):
     """
     Función que ejecuta la auditoría de fugas, la prueba de robustez y la revisión de reales nativas y guarda sus CSV
+
+    inputs:
+    --------
+        recalcular (bool): True para ignorar las cachés de hashes y predicciones
+
+    outputs:
+    --------
+        pandas.DataFrame: Resultado de cada revisión de fugas
+        pandas.DataFrame: Métricas por perturbación y modelo
+    """
+    pd.set_option('display.width', 200)
+    auditoria, casi = auditar_fugas(recalcular)
+    auditoria.to_csv(RESULTADOS_DIR / 'auditoria_fugas.csv', index = False)
+    casi.to_csv(RESULTADOS_DIR / 'casi_duplicados.csv', index = False)
+    print(auditoria.to_string(index = False))
+
+    resumen = resumir_robustez(probar_robustez(recalcular))
+    resumen.to_csv(RESULTADOS_DIR / 'robustez.csv', index = False)
+    print('\nAUC por perturbación')
+    print(resumen.pivot(index = 'modelo', columns = 'perturbacion', values = 'auc_roc')[PERTURBACIONES].round(4).to_string())
+
+    nativas = revisar_reales_nativas()
+    nativas.to_csv(RESULTADOS_DIR / 'reales_nativas.csv', index = False)
+    print('\nPorcentaje de reales clasificadas como fake')
+    print(nativas.pivot_table(index = 'modelo', columns = ['evaluacion', 'tipo_real'], values = 'pct_fake').round(3).to_string())
+    return auditoria, resumen
+
+
+def main():
+    """
+    Función que ejecuta la auditoría de fugas, la prueba de robustez y la revisión de reales nativas desde la terminal
 
     inputs:
     --------
@@ -366,22 +397,7 @@ def main():
     parser = argparse.ArgumentParser(description = 'Auditoría de fugas y prueba de robustez')
     parser.add_argument('--recalcular', action = 'store_true', help = 'Ignora las cachés de hashes y predicciones')
     args = parser.parse_args()
-    pd.set_option('display.width', 200)
-
-    auditoria, casi = auditar_fugas(args.recalcular)
-    auditoria.to_csv(RESULTADOS_DIR / 'auditoria_fugas.csv', index = False)
-    casi.to_csv(RESULTADOS_DIR / 'casi_duplicados.csv', index = False)
-    print(auditoria.to_string(index = False))
-
-    resumen = resumir_robustez(probar_robustez(args.recalcular))
-    resumen.to_csv(RESULTADOS_DIR / 'robustez.csv', index = False)
-    print('\nAUC por perturbación')
-    print(resumen.pivot(index = 'modelo', columns = 'perturbacion', values = 'auc_roc')[PERTURBACIONES].round(4).to_string())
-
-    nativas = revisar_reales_nativas()
-    nativas.to_csv(RESULTADOS_DIR / 'reales_nativas.csv', index = False)
-    print('\nPorcentaje de reales clasificadas como fake')
-    print(nativas.pivot_table(index = 'modelo', columns = ['evaluacion', 'tipo_real'], values = 'pct_fake').round(3).to_string())
+    ejecutar(args.recalcular)
 
 
 if __name__ == '__main__':

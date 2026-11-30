@@ -39,6 +39,9 @@ N_HILOS = min(8, os.cpu_count() or 1)
 # Columnas que deben leerse como texto, ya que los nombres de COCO empiezan con ceros
 TIPOS_TEXTO = {'grupo': str, 'archivo': str, 'md5': str, 'tanda': str}
 
+# Huella de la partición con la que se entrenaron todos los modelos (ver huella_particion)
+HUELLA_ESPERADA = '79484158318de0d31cd4d71cb066f65e'
+
 
 def leer_encabezado(ruta):
     """
@@ -369,6 +372,35 @@ def verificar_particion(particion, tolerancia = 2.0):
     assert diferencia <= tolerancia, f'La proporción de generadores difiere {diferencia:.2f} puntos entre conjuntos'
 
 
+def ejecutar(recalcular = False):
+    """
+    Función que construye el manifiesto y la partición, la verifica y compara su huella con la de referencia
+
+    inputs:
+    --------
+        recalcular (bool): Si es True ignora las cachés y vuelve a leer todas las imágenes
+
+    outputs:
+    --------
+        pandas.DataFrame: Partición verificada
+        str: Huella de la partición
+    """
+    manifiesto = construir_manifiesto(recalcular = recalcular)
+    particion = particionar(manifiesto)
+    verificar_particion(particion)
+
+    # La partición debe ser la misma si se reconstruye desde los archivos guardados
+    assert particionar(construir_manifiesto(), guardar = False).equals(cargar_particion()), \
+        'La partición cambia al leerla desde disco'
+    print(particion.groupby(['conjunto', 'clase']).size().unstack())
+    huella = huella_particion(particion)
+    print(f'Huella de la partición: {huella}')
+    if huella != HUELLA_ESPERADA:
+        print(f'Aviso: la huella no coincide con la de referencia ({HUELLA_ESPERADA}). La partición es distinta '
+              'a la usada para entrenar los modelos guardados, así que sus métricas no serían comparables.')
+    return particion, huella
+
+
 def main():
     """
     Función que construye el manifiesto y la partición desde la línea de comandos
@@ -384,16 +416,7 @@ def main():
     parser = argparse.ArgumentParser(description = 'Manifiesto y partición de DeepGuardDB')
     parser.add_argument('--recalcular', action = 'store_true', help = 'Ignora las cachés y relee las imágenes')
     args = parser.parse_args()
-
-    manifiesto = construir_manifiesto(recalcular = args.recalcular)
-    particion = particionar(manifiesto)
-    verificar_particion(particion)
-
-    # La partición debe ser la misma si se reconstruye desde los archivos guardados
-    assert particionar(construir_manifiesto(), guardar = False).equals(cargar_particion()), \
-        'La partición cambia al leerla desde disco'
-    print(particion.groupby(['conjunto', 'clase']).size().unstack())
-    print(f'Huella de la partición: {huella_particion(particion)}')
+    ejecutar(recalcular = args.recalcular)
 
 
 if __name__ == '__main__':

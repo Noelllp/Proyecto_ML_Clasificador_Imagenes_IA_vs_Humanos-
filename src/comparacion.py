@@ -191,24 +191,21 @@ def dejar_generador_fuera(particion, predicciones, modelos = MODELOS_LOGO, recal
     return pd.DataFrame(filas_logo), pd.concat(tablas_prob, ignore_index = True)
 
 
-def main():
+def ejecutar(recalcular = False, sin_logo = False, trabajos = -1):
     """
     Función que guarda la tabla comparativa de todos los modelos y la evaluación dejando un generador fuera
 
     inputs:
     --------
-        Ninguno, lee --recalcular y --sin-logo de la línea de comandos
+        recalcular (bool): True para volver a correr LOGO aunque exista la caché
+        sin_logo (bool): True para solo unir los resultados
+        trabajos (int): Procesos en paralelo de la búsqueda de hiperparámetros de LOGO (-1 = todos)
 
     outputs:
     --------
-        None
+        pandas.DataFrame: Métricas de todos los modelos por conjunto
+        pandas.DataFrame: Métricas dejando un generador fuera, o None si no se corrió
     """
-    parser = argparse.ArgumentParser(description = 'Compara todos los modelos y evalúa dejando un generador fuera')
-    parser.add_argument('--recalcular', action = 'store_true', help = 'Vuelve a correr LOGO aunque exista la caché')
-    parser.add_argument('--sin-logo', action = 'store_true', help = 'Solo une los resultados, sin LOGO')
-    parser.add_argument('--trabajos', type = int, default = -1, help = 'Procesos en paralelo de la búsqueda (-1 = todos)')
-    args = parser.parse_args()
-
     generales, por_generador, predicciones = unir_resultados()
     generales.to_csv(RESULTADOS_DIR / 'comparacion.csv', index = False)
     por_generador.to_csv(RESULTADOS_DIR / 'comparacion_por_generador.csv', index = False)
@@ -220,20 +217,41 @@ def main():
     print(tabla.round(4).to_string())
 
     archivo_logo = RESULTADOS_DIR / 'logo.csv'
-    if args.sin_logo:
-        return
-    if archivo_logo.exists() and not args.recalcular:
+    if sin_logo:
+        return generales, None
+    if archivo_logo.exists() and not recalcular:
         print('\nLOGO ya está en caché (usa --recalcular para repetirlo)')
         logo = pd.read_csv(archivo_logo)
     else:
         from src.datos import cargar_particion
         inicio = time.time()
-        logo, prob_logo = dejar_generador_fuera(cargar_particion(), predicciones, recalcular = args.recalcular,
-                                                trabajos = args.trabajos)
+        logo, prob_logo = dejar_generador_fuera(cargar_particion(), predicciones, recalcular = recalcular,
+                                                trabajos = trabajos)
         logo.to_csv(archivo_logo, index = False)
         prob_logo.to_csv(RESULTADOS_DIR / 'predicciones_logo.csv', index = False)
         print(f'LOGO terminado en {(time.time() - inicio) / 60:.1f} min')
     print(logo.pivot(index = 'modelo', columns = 'generador_fuera', values = 'auc_roc').round(4).to_string())
+    return generales, logo
+
+
+def main():
+    """
+    Función que guarda la tabla comparativa de todos los modelos y la evaluación dejando un generador fuera
+
+    inputs:
+    --------
+        Ninguno, lee --recalcular, --sin-logo y --trabajos de la línea de comandos
+
+    outputs:
+    --------
+        None
+    """
+    parser = argparse.ArgumentParser(description = 'Compara todos los modelos y evalúa dejando un generador fuera')
+    parser.add_argument('--recalcular', action = 'store_true', help = 'Vuelve a correr LOGO aunque exista la caché')
+    parser.add_argument('--sin-logo', action = 'store_true', help = 'Solo une los resultados, sin LOGO')
+    parser.add_argument('--trabajos', type = int, default = -1, help = 'Procesos en paralelo de la búsqueda (-1 = todos)')
+    args = parser.parse_args()
+    ejecutar(args.recalcular, args.sin_logo, args.trabajos)
 
 
 if __name__ == '__main__':
