@@ -1,0 +1,17 @@
+archivo,generador,clase,prob_fake,ruta_original
+ejemplo_01.webp,DALLE3,fake,0.989166,"DALLE_dataset/fake/There are plants and a TV on the table, arranged neatly in a cozy living room setting with soft lighting.webp"
+ejemplo_02.png,DALLE3,fake,0.99998,DALLE_dataset/fake/126594141.jpg.png
+ejemplo_03.jpg,DALLE3,real,0.000128,DALLE_dataset/real/000000439840.jpg
+ejemplo_04.jpg,DALLE3,real,0.003944,DALLE_dataset/real/126594141.jpg
+ejemplo_05.jpeg,GLIDE,fake,0.881198,GLIDE_dataset/fake/generated_image_58.jpeg
+ejemplo_06.jpeg,GLIDE,fake,0.92026,GLIDE_dataset/fake/generated_image_375.jpeg
+ejemplo_07.jpg,GLIDE,real,0.257909,GLIDE_dataset/real/4621831701.jpg
+ejemplo_08.jpg,GLIDE,real,0.007995,GLIDE_dataset/real/000000467578.jpg
+ejemplo_09.jpg,IMAGEN,fake,0.645169,IMAGEN_dataset/fake/image_fx_a_window_cleaner_is_repelling_down_a_building.jpg
+ejemplo_10.jpg,IMAGEN,fake,0.856775,IMAGEN_dataset/fake/image_fx_the_man_is_opening_a_large_pile_of_coconuts_.jpg
+ejemplo_11.jpg,IMAGEN,real,0.000931,IMAGEN_dataset/real/4912431886.jpg
+ejemplo_12.jpg,IMAGEN,real,0.001493,IMAGEN_dataset/real/139165197.jpg
+ejemplo_13.jpg,SD,fake,0.977201,SD_dataset/fake/image_144.jpg
+ejemplo_14.jpg,SD,fake,0.993414,SD_dataset/fake/Images_sd3 93.jpg
+ejemplo_15.jpg,SD,real,0.072748,SD_dataset/real/4584266249.jpg
+ejemplo_16.jpg,SD,real,0.003208,SD_dataset/real/000000031345.jpg

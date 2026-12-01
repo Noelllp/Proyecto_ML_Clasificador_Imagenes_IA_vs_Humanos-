@@ -1,0 +1,23 @@
+# Tema de la demo. Paleta: #050A30 · #0B2D9A · #2B59C3 · #7BAAF7 · #F5F7FF, con fuente Montserrat.
+[theme]
+base = "light"
+primaryColor = "#0B2D9A"
+backgroundColor = "#F5F7FF"
+# Fondo de los widgets: un tinte claro de #7BAAF7 para que se distingan del fondo de la página
+secondaryBackgroundColor = "#E4ECFD"
+textColor = "#050A30"
+linkColor = "#2B59C3"
+borderColor = "#7BAAF7"
+blueColor = "#2B59C3"
+font = "Montserrat:https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap"
+headingFont = "Montserrat:https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap"
+headingFontWeights = 700
+baseRadius = "0.6rem"
+
+[theme.sidebar]
+backgroundColor = "#050A30"
+secondaryBackgroundColor = "#0B2D9A"
+textColor = "#F5F7FF"
+primaryColor = "#7BAAF7"
+linkColor = "#7BAAF7"
+borderColor = "#2B59C3"

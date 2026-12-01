@@ -397,6 +397,45 @@ Ningún paso caro se recalcula si su resultado ya existe en `data/processed/`, `
 
 ---
 
+## Apéndice B. Demo en vivo
+
+La carpeta `app/` contiene una demo de Streamlit con el modelo elegido, CLIP ViT-L/14 + regresión logística, lista para publicarse en Streamlit Community Cloud. Permite subir una imagen, ver el recorte de 224 × 224 que analiza el modelo y su probabilidad de ser generada, probar ejemplos del conjunto de prueba y consultar los resultados principales. Aplica exactamente el mismo preprocesamiento del proyecto, y sus probabilidades en CPU coinciden con las de `resultados/` (diferencia máxima de 1.7·10⁻⁵). Tarda alrededor de 1.3 s por imagen.
+
+```
+app/
+├── app.py                 # interfaz de Streamlit
+├── clasificador.py        # preprocesamiento y torre de imagen de CLIP (no depende de src/ ni del dataset)
+├── preparar_recursos.py   # copia el modelo, los ejemplos, las figuras y las tablas desde el proyecto
+├── .streamlit/config.toml # tema: paleta azul y fuente Montserrat
+├── assets/                # escudo del IIMAS y franja de logos
+├── modelos/               # Pipeline de sklearn (escalador y regresión logística)
+├── ejemplos/              # 16 imágenes del conjunto de prueba, 2 por generador y clase
+├── figuras/, resultados/  # figuras y tablas que muestra la demo
+├── requirements.txt       # dependencias para CPU
+├── Dockerfile             # alternativa en contenedor (descarga los pesos de CLIP al construirse)
+└── README.md              # descripción de la demo (y configuración si se publica en Hugging Face)
+```
+
+Para probarla en local se corre desde la carpeta `app/`, donde está el tema (`.streamlit/config.toml`, con la paleta azul del proyecto y la fuente Montserrat):
+
+```powershell
+python -m pip install streamlit==1.67.0
+cd app
+streamlit run app.py
+```
+
+La demo se publica gratis en [Streamlit Community Cloud](https://share.streamlit.io), que la despliega directo desde este repositorio de GitHub:
+
+1. Iniciar sesión en [share.streamlit.io](https://share.streamlit.io) con la cuenta de GitHub que administra el repositorio.
+2. **Create app** → *Deploy a public app from GitHub* → repositorio, rama `main` y archivo principal `app/app.py`.
+3. En *Advanced settings*, elegir **Python 3.12** y desplegar.
+
+Community Cloud instala `app/requirements.txt` (PyTorch para CPU) y aplica el tema de `.streamlit/config.toml`, que debe estar en la raíz del repositorio. En el primer arranque descarga los pesos de CLIP, por lo que tarda algunos minutos. El límite de memoria de Community Cloud es de 2.7 GB, así que la demo carga únicamente la torre de imagen de CLIP, leyendo del archivo safetensors solo los tensores que necesita: el pico medido en un contenedor con ese límite fue de 1.04 GB, frente a 2.70 GB al cargar el modelo completo, con las mismas probabilidades.
+
+La carpeta también incluye un `Dockerfile` para publicarla en cualquier servicio de contenedores, por ejemplo Hugging Face Spaces con el SDK de Docker, que desde 2026 requiere una suscripción PRO. Si se vuelven a entrenar los modelos, `python app/preparar_recursos.py` actualiza los recursos de la demo.
+
+---
+
 ## Cita
 
 ```bibtex
