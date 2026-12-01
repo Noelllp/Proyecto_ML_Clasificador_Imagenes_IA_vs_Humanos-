@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿REAL o FAKE? · Detección de imágenes generadas por IA</title>
+<style>
+:root{
+  --bg0:#060D1C; --bg1:#0D1D38; --bg2:#13284B;
+  --ink:#E6F1FF; --ink2:#A9BCD9; --ink3:#6F86A8;
+  --cyan:#5CE1E6; --fake:#FF6B8B; --line:rgba(92,225,230,.16);
+  --base:#D9893B; --cnn:#4C8DF6; --vitA:#14AEB3; --vitB:#A979F0;
+  --gris:#8FA3C7; --rojo:#E8577A;
+  --f-tit:"Bahnschrift","DIN Alternate","Segoe UI",sans-serif;
+  --f-txt:"Segoe UI","Inter",system-ui,sans-serif;
+  --f-mono:"Cascadia Mono","Cascadia Code","Consolas",monospace;
+  --f-mat:"Cambria Math","Cambria","STIX Two Math","Times New Roman",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#03070F;overflow:hidden;color:var(--ink);font-family:var(--f-txt)}
+#escenario{position:absolute;width:1920px;height:1080px;left:50%;top:50%;transform-origin:center center;
+  background:radial-gradient(1200px 800px at 75% 20%,#12305A 0%,transparent 60%),
+             radial-gradient(900px 700px at 10% 90%,#0E2547 0%,transparent 60%),var(--bg0);
+  overflow:hidden}
+/* Rejilla tenue y líneas de escaneo tipo CRT */
+#escenario::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:80px 80px;opacity:.35;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 85%)}
+#crt{position:absolute;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);opacity:.45;mix-blend-mode:multiply}
+#vineta{position:absolute;inset:0;pointer-events:none;z-index:51;box-shadow:inset 0 0 220px 40px rgba(0,0,0,.65)}
+
+.slide{position:absolute;inset:0;padding:96px 120px 110px;display:none;z-index:1}
+.slide.activa{display:block}
+.kicker{font-family:var(--f-mono);font-size:22px;letter-spacing:.18em;color:var(--cyan);text-transform:uppercase;margin-bottom:14px}
+.kicker::before{content:"> ";opacity:.6}
+h1,h2{font-family:var(--f-tit);font-weight:700;letter-spacing:.01em}
+h2{font-size:62px;line-height:1.05;margin-bottom:36px}
+h2 em{font-style:normal;color:var(--cyan)}
+h3{font-family:var(--f-tit);font-size:32px;font-weight:600;margin-bottom:14px}
+p,li{font-size:28px;line-height:1.45;color:var(--ink2)}
+b,strong{color:var(--ink);font-weight:600}
+.mono{font-family:var(--f-mono)}
+.fake{color:var(--fake)} .cy{color:var(--cyan)}
+.panel{background:linear-gradient(180deg,rgba(19,40,75,.78),rgba(13,29,56,.78));border:1px solid rgba(92,225,230,.22);
+  border-radius:14px;padding:28px 32px;position:relative}
+.panel::after{content:"";position:absolute;top:-1px;left:24px;width:60px;height:3px;background:var(--cyan);border-radius:2px}
+.etq{display:inline-block;font-family:var(--f-mono);font-size:20px;padding:4px 12px;border:1px solid currentColor;border-radius:4px;letter-spacing:.08em}
+.fila{display:flex;gap:40px}
+.col{flex:1;min-width:0}
+.nota{font-size:21px;color:var(--ink3);font-family:var(--f-mono)}
+ul.lista{list-style:none}
+ul.lista li{position:relative;padding-left:34px;margin-bottom:14px}
+ul.lista li::before{content:"▸";position:absolute;left:0;color:var(--cyan)}
+
+/* Pie fijo */
+#pie{position:absolute;left:120px;right:120px;bottom:38px;display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--f-mono);font-size:18px;color:var(--ink3);z-index:40;letter-spacing:.08em}
+#barra{position:absolute;left:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--cyan),var(--vitB));z-index:41;transition:width .5s ease}
+#reloj{color:var(--ink2)}
+#notas{position:absolute;left:120px;right:120px;bottom:80px;z-index:60;background:rgba(6,13,28,.96);border:1px solid var(--cyan);
+  border-radius:12px;padding:24px 30px;font-size:24px;line-height:1.5;color:var(--ink);display:none;max-height:360px;overflow:auto}
+#notas.ver{display:block}
+#notas h4{font-family:var(--f-mono);color:var(--cyan);font-size:18px;letter-spacing:.15em;margin-bottom:8px}
+.notas{display:none}
+#ayuda{position:absolute;right:120px;top:40px;font-family:var(--f-mono);font-size:16px;color:var(--ink3);z-index:40;opacity:.7}
+
+/* ===== Glitch ===== */
+.glitch{position:relative;display:inline-block}
+.glitch::before,.glitch::after{content:attr(data-texto);position:absolute;inset:0;pointer-events:none}
+.glitch::before{color:var(--fake);transform:translate(3px,0);mix-blend-mode:screen;opacity:.75;animation:g1 6s infinite steps(1)}
+.glitch::after{color:var(--cyan);transform:translate(-3px,0);mix-blend-mode:screen;opacity:.75;animation:g2 6s infinite steps(1)}
+@keyframes g1{0%,86%,100%{clip-path:inset(0 0 100% 0)}87%{clip-path:inset(10% 0 60% 0);transform:translate(8px,0)}89%{clip-path:inset(55% 0 20% 0);transform:translate(-6px,0)}91%{clip-path:inset(30% 0 45% 0);transform:translate(5px,0)}93%{clip-path:inset(0 0 100% 0)}}
+@keyframes g2{0%,86%,100%{clip-path:inset(0 0 100% 0)}88%{clip-path:inset(65% 0 5% 0);transform:translate(-8px,0)}90%{clip-path:inset(5% 0 70% 0);transform:translate(6px,0)}92%{clip-path:inset(40% 0 35% 0);transform:translate(-4px,0)}94%{clip-path:inset(0 0 100% 0)}}
+.entra-glitch{animation:eg .55s steps(6) both}
+@keyframes eg{0%{opacity:0;transform:translateX(-14px);filter:blur(2px)}30%{opacity:1;transform:translateX(10px)}50%{transform:translateX(-6px);filter:none}70%{transform:translateX(3px)}100%{transform:none;opacity:1}}
+
+/* ===== Animaciones ligadas a la diapositiva ===== */
+.slide .an{transition-timing-function:cubic-bezier(.2,.75,.25,1)}
+.slide:not(.play) .an{transition:none!important}
+.slide:not(.play) .aparece{opacity:0;transform:translateY(18px)}
+.aparece{transition:opacity .6s,transform .6s}
+.slide:not(.play) .crece-x{transform:scaleX(0)}
+.crece-x{transform-box:fill-box;transform-origin:left center;transition:transform 1.1s}
+.crece-x.der{transform-origin:right center}
+.slide:not(.play) .crece-y{transform:scaleY(0)}
+.crece-y{transform-box:fill-box;transform-origin:center bottom;transition:transform 1.1s}
+.slide:not(.play) .traza{stroke-dashoffset:1}
+.traza{stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.8s}
+.slide:not(.play) .pop{opacity:0;transform:scale(.2)}
+.pop{transform-box:fill-box;transform-origin:center;transition:opacity .35s,transform .45s}
+.slide:not(.play) .desliza{transform:translateX(0)!important}
+.desliza{transition:transform 1.2s}
+.frag{transition:opacity .5s,transform .5s}
+.frag:not(.visible){opacity:0;transform:translateY(14px)}
+
+/* Tooltip */
+#tip{position:absolute;z-index:70;pointer-events:none;background:rgba(6,13,28,.96);border:1px solid var(--cyan);border-radius:8px;
+  padding:10px 14px;font-family:var(--f-mono);font-size:20px;color:var(--ink);display:none;white-space:nowrap}
+svg text{font-family:var(--f-txt)}
+.ejes text{fill:var(--ink3);font-size:19px;font-family:var(--f-mono)}
+.ejes line{stroke:rgba(169,188,217,.14);stroke-width:1}
+.rot text{fill:var(--ink2);font-size:22px}
+.val{fill:var(--ink);font-size:21px;font-family:var(--f-mono)}
+
+/* ===== Portada ===== */
+#s-portada{display:none;padding:0}
+#s-portada.activa{display:flex;align-items:center}
+.portada-txt{position:relative;z-index:2;padding-left:140px;width:1100px}
+.portada-txt h1{font-size:150px;line-height:.95;margin:20px 0 34px}
+.portada-txt .sub{font-size:32px;color:var(--ink);line-height:1.35;margin-bottom:40px;max-width:900px}
+.autores{font-size:26px;color:var(--ink2);line-height:1.6}
+.ojo{position:absolute;right:70px;top:50%;transform:translateY(-50%);width:760px;height:760px;z-index:1}
+.ojo .traza{transition-duration:2.6s}
+
+/* ===== Gancho ===== */
+.duelo{display:flex;gap:70px;justify-content:center;margin-top:10px}
+.foto{position:relative;width:500px}
+.foto img{width:500px;height:500px;display:block;border-radius:10px;border:1px solid rgba(92,225,230,.35);
+  box-shadow:0 0 0 6px rgba(13,29,56,.8),0 20px 60px rgba(0,0,0,.5)}
+.foto .letra{position:absolute;top:-22px;left:-22px;width:64px;height:64px;border-radius:50%;background:var(--bg1);border:2px solid var(--cyan);
+  display:flex;align-items:center;justify-content:center;font-family:var(--f-tit);font-size:34px;color:var(--cyan)}
+.sello{position:absolute;left:50%;bottom:26px;transform:translateX(-50%) rotate(-4deg);font-family:var(--f-tit);font-size:46px;font-weight:700;
+  padding:6px 26px;border:4px solid currentColor;border-radius:8px;background:rgba(6,13,28,.82);letter-spacing:.08em;white-space:nowrap}
+.sello small{display:block;font-family:var(--f-mono);font-size:18px;font-weight:400;letter-spacing:.05em;text-align:center}
+.prompt{margin:40px auto 0;width:1070px;font-family:var(--f-mono);font-size:26px;color:var(--ink);background:rgba(6,13,28,.7);
+  border-left:3px solid var(--cyan);padding:16px 22px}
+.prompt .cursor{display:inline-block;width:12px;height:26px;background:var(--cyan);vertical-align:-4px;animation:parp 1s steps(1) infinite}
+@keyframes parp{50%{opacity:0}}
+
+/* ===== Datos ===== */
+.contadores{display:flex;gap:28px;margin-bottom:36px}
+.cont{flex:1}
+.cont .num{font-family:var(--f-tit);font-size:88px;font-weight:700;color:var(--ink);line-height:1}
+.cont .lab{font-size:22px;color:var(--ink2);margin-top:8px}
+
+/* ===== Trampas ===== */
+.trampas{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.trampa h3{display:flex;align-items:center;gap:16px}
+.trampa .ic{width:46px;height:46px;flex:none}
+.trampa p{font-size:24px;margin-bottom:10px}
+.trampa .sol{font-family:var(--f-mono);font-size:21px;color:var(--cyan);border-top:1px dashed rgba(92,225,230,.3);padding-top:10px}
+
+/* ===== Partición ===== */
+.pliegues{display:flex;gap:10px;margin:10px 0 18px}
+.pl{flex:1;height:84px;border-radius:6px;border:1px solid rgba(92,225,230,.3);display:flex;align-items:flex-end;justify-content:center;
+  font-family:var(--f-mono);font-size:16px;color:var(--bg0);padding-bottom:6px;transition:background .3s,transform .3s}
+.slide:not(.play) .pl{background:transparent!important;color:var(--ink3)}
+.leyenda{display:flex;gap:30px;flex-wrap:wrap;font-size:22px;color:var(--ink2)}
+.leyenda i{display:inline-block;width:20px;height:20px;border-radius:4px;vertical-align:-3px;margin-right:9px}
+table.t{border-collapse:collapse;width:100%;font-size:22px}
+table.t td,table.t th{padding:9px 12px;border-bottom:1px solid rgba(169,188,217,.14);text-align:left;color:var(--ink2)}
+table.t th{color:var(--cyan);font-family:var(--f-mono);font-weight:400;font-size:18px;letter-spacing:.08em;text-transform:uppercase}
+table.t td.n{text-align:right;font-family:var(--f-mono);color:var(--ink)}
+table.t tr.tot td{color:var(--ink);font-weight:600;border-bottom:none}
+
+/* ===== Recorte ===== */
+.recorte{position:relative;width:620px;height:620px;flex:none;overflow:hidden;border-radius:8px}
+.recorte img{width:620px;height:620px;border-radius:8px;display:block}
+.recorte .franja{position:absolute;left:0;right:0;bottom:0;height:10%;background:repeating-linear-gradient(45deg,rgba(255,107,139,.55) 0 10px,rgba(255,107,139,.2) 10px 20px);
+  border-top:3px solid var(--fake);transition:opacity .6s .3s}
+.recorte .caja{position:absolute;left:calc(50% - 136px);top:calc(45% - 136px);width:272px;height:272px;border:3px solid var(--cyan);
+  box-shadow:0 0 0 2000px rgba(6,13,28,.55);transition:opacity .6s 1.2s}
+.slide:not(.play) .recorte .franja,.slide:not(.play) .recorte .caja{opacity:0}
+.zoom{width:500px;height:500px;border-radius:8px;border:2px solid var(--cyan);overflow:hidden;position:relative;transition:opacity .7s 2.2s,transform .7s 2.2s}
+.zoom img{position:absolute;width:1143px;height:1143px;left:-321px;top:-264px}
+.slide:not(.play) .zoom{opacity:0;transform:scale(.6)}
+
+/* ===== Matemáticas ===== */
+.mat{font-family:var(--f-mat);font-size:27px;color:var(--ink);line-height:1.45;margin:4px 0 8px}
+.mat i{font-style:italic}
+.mat .op{color:var(--cyan)}
+.mat sub,.mat sup{font-size:.68em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px}
+.frac>span:first-child{border-bottom:1.5px solid var(--ink);padding:0 4px}
+.def{font-size:21px;color:var(--ink2);line-height:1.4;margin-bottom:14px}
+.def b{color:var(--ink)}
+.bloque-mat{border-left:2px solid rgba(92,225,230,.35);padding-left:20px;margin-bottom:16px}
+.bloque-mat .tt{font-family:var(--f-mono);font-size:17px;color:var(--cyan);letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px}
+.tag-fam{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:12px;vertical-align:1px}
+
+/* ===== Conclusión ===== */
+.heroe{font-family:var(--f-tit);font-size:64px;font-weight:700;line-height:1.1}
+.stats{display:flex;gap:28px;margin:34px 0}
+.stat{flex:1}
+.stat .num{font-family:var(--f-tit);font-size:76px;color:var(--vitA);font-weight:700;line-height:1}
+.stat .lab{font-size:22px;color:var(--ink2);margin-top:8px}
+
+.respaldo-tag{position:absolute;top:44px;left:120px;font-family:var(--f-mono);font-size:18px;color:var(--fake);letter-spacing:.2em}
+.fig-clara{background:#F4F7FB;border-radius:10px;padding:14px}
+.fig-clara img{width:100%;display:block}
+
+.estatico *{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{overflow:visible;height:auto;background:var(--bg0)}
+  #escenario{position:relative;left:0!important;top:0!important;transform:none!important;width:1920px;height:auto;overflow:visible;background:none}
+  .slide,#s-portada{display:block!important;position:relative;width:1920px;height:1080px;page-break-after:always;break-after:page;
+    background:radial-gradient(1200px 800px at 75% 20%,#12305A 0%,transparent 60%),var(--bg0);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #s-portada{display:flex!important}
+  .an,.aparece,.crece-x,.crece-y,.pop,.frag,.zoom,.recorte .franja,.recorte .caja{opacity:1!important;transform:none!important;stroke-dashoffset:0!important;transition:none!important}
+  .desliza{transition:none!important}
+  .pl{color:var(--bg0)!important}
+  #pie,#barra,#notas,#ayuda,#tip,#crt,#vineta{display:none!important}
+}
+</style>
+</head>
+<body>
+<div id="escenario">
+<div id="crt"></div><div id="vineta"></div>
+<div id="ayuda">← → avanzar · F pantalla completa · N notas · T reiniciar reloj</div>
+
+<!-- ================= 1. PORTADA ================= -->
+<section class="slide" id="s-portada" data-sec="00 // INICIO">
+  <div class="portada-txt">
+    <div class="kicker decode">Proyecto final · Aprendizaje Automático</div>
+    <h1><span class="glitch" data-texto="¿REAL o">¿REAL o</span><br><span class="glitch fake" data-texto="FAKE?">FAKE?</span></h1>
+    <div class="sub">Detección de imágenes generadas por IA con características hechas a mano, CNN y Vision Transformers sobre <b class="cy">DeepGuardDB</b></div>
+    <div class="autores"><b>Ángel J. Zamora · Ángel N. Pérez</b><br>
+      Licenciatura en Ciencia de Datos · IIMAS, UNAM<br>
+      Dra. Grissel Rodríguez Roldán · Noviembre 2026</div>
+  </div>
+  <svg class="ojo" viewBox="0 0 760 760" aria-hidden="true">
+    <g fill="none" stroke="#5CE1E6" stroke-width="2">
+      <circle class="traza an" pathLength="1" cx="380" cy="380" r="350" opacity=".25"/>
+      <circle class="traza an" pathLength="1" cx="380" cy="380" r="300" opacity=".15" stroke-dasharray="4 10"/>
+      <path class="traza an" pathLength="1" d="M60 380 Q380 120 700 380 Q380 640 60 380 Z" stroke-width="3"/>
+      <circle class="traza an" pathLength="1" cx="380" cy="380" r="150" stroke="#A979F0" stroke-width="3"/>
+      <circle class="traza an" pathLength="1" cx="380" cy="380" r="110" opacity=".6"/>
+      <circle cx="380" cy="380" r="62" fill="#5CE1E6" stroke="none" class="pop an" style="transition-delay:1.6s"/>
+      <circle cx="404" cy="356" r="16" fill="#060D1C" stroke="none" class="pop an" style="transition-delay:1.9s"/>
+    </g>
+    <g stroke="#5CE1E6" stroke-width="1" opacity=".35">
+      <line x1="380" y1="0" x2="380" y2="60"/><line x1="380" y1="700" x2="380" y2="760"/>
+      <line x1="0" y1="380" x2="40" y2="380"/><line x1="720" y1="380" x2="760" y2="380"/>
+    </g>
+    <text x="380" y="740" text-anchor="middle" fill="#6F86A8" font-family="Consolas,monospace" font-size="18" letter-spacing="4">P(fake | x) = ?</text>
+  </svg>
+  <aside class="notas">Presentación de los integrantes. Pregunta guía: ¿se puede distinguir automáticamente una foto real de una generada por IA, y qué tan bien generaliza el detector?</aside>
+</section>
+
+<!-- ================= 2. GANCHO ================= -->
+<section class="slide" data-sec="01 // CONTEXTO">
+  <div class="kicker decode">Una prueba rápida</div>
+  <h2>¿Cuál de las dos fue <em class="fake">generada por IA</em>?</h2>
+  <div class="duelo">
+    <div class="foto"><div class="letra">A</div><img src="__IMG_FAKE__" alt="Imagen A">
+      <div class="sello frag fake" data-paso="1">FAKE<small>Imagen (Google)</small></div></div>
+    <div class="foto"><div class="letra">B</div><img src="__IMG_REAL__" alt="Imagen B">
+      <div class="sello frag cy" data-paso="1">REAL<small>Flickr30k · 4900546628.jpg</small></div></div>
+  </div>
+  <div class="prompt frag" data-paso="1"><span class="cy">prompt&gt;</span> "Two men are on stage giving some sort of presentation." <span class="cursor"></span><br>
+    <span class="nota">La falsa nació del pie de foto de la real: mismo contenido, distinto origen.</span></div>
+  <aside class="notas">Dejar que el grupo vote (A o B). Avanzar para revelar. Remarcar: en DeepGuardDB cada falsa se generó a partir del pie de foto de una real, así que el modelo no puede usar el tema de la escena.</aside>
+</section>
+
+<!-- ================= 3. PROBLEMA Y DATOS ================= -->
+<section class="slide" data-sec="01 // CONTEXTO Y DATOS">
+  <div class="kicker decode">Problema y conjunto de datos</div>
+  <h2>Clasificación binaria sobre <em>DeepGuardDB</em></h2>
+  <div class="fila">
+    <div class="col" style="flex:1.05">
+      <div class="contadores">
+        <div class="cont"><div class="num" data-cuenta="13000" data-sep="1">13,000</div><div class="lab">imágenes</div></div>
+        <div class="cont"><div class="num" data-cuenta="6500" data-sep="1">6,500</div><div class="lab">parejas real / falsa</div></div>
+        <div class="cont"><div class="num" data-cuenta="4">4</div><div class="lab">generadores</div></div>
+      </div>
+      <ul class="lista">
+        <li class="aparece an" style="transition-delay:.3s"><b>y ∈ {0, 1}</b>: real = 0 · fake = 1. Reales de MS COCO y Flickr30k.</li>
+        <li class="aparece an" style="transition-delay:.5s">Cada falsa se generó a partir del <b>pie de foto</b> de su real: el contenido no delata la clase.</li>
+        <li class="aparece an" style="transition-delay:.7s">Métrica principal: <b>AUC-ROC</b>, independiente del umbral. También Accuracy, Precision, Recall y F1 macro (umbral 0.5).</li>
+      </ul>
+    </div>
+    <div class="col panel" style="flex:.95">
+      <h3>Parejas por generador</h3>
+      <div id="g-generadores"></div>
+      <div class="nota">Clases balanceadas dentro de cada generador; generadores desbalanceados entre sí.</div>
+    </div>
+  </div>
+  <aside class="notas">Tarea: clasificación binaria supervisada. 4 generadores de texto a imagen (2021–2023). El AUC no depende del umbral, por eso se usa para elegir y comparar modelos.</aside>
+</section>
+
+<!-- ================= 4. TRAMPAS ================= -->
+<section class="slide" data-sec="02 // PREPROCESAMIENTO">
+  <div class="kicker decode">Hallazgos del análisis exploratorio</div>
+  <h2>Pistas fáciles que un modelo <em>no</em> debía aprender</h2>
+  <div class="trampas">
+    <div class="panel trampa aparece an" style="transition-delay:.1s">
+      <h3><svg class="ic" viewBox="0 0 46 46" fill="none" stroke="#FF6B8B" stroke-width="2.5"><rect x="4" y="8" width="38" height="30" rx="3"/><path d="M10 31h26"/><path d="M28 26l6 0"/></svg>Marca de agua</h3>
+      <p><b>1,175</b> falsas de Stable Diffusion traen «stablediffusionweb.com» en la esquina inferior derecha.</p>
+      <div class="sol">→ recorte del 10 % inferior en todas las imágenes</div>
+    </div>
+    <div class="panel trampa aparece an" style="transition-delay:.3s">
+      <h3><svg class="ic" viewBox="0 0 46 46" fill="none" stroke="#FF6B8B" stroke-width="2.5"><path d="M10 4h18l10 10v28H10z"/><path d="M28 4v10h10"/><path d="M16 26h16M16 32h10"/></svg>Formato y extensión</h3>
+      <p>Todas las reales son JPEG; <b>378</b> falsas son PNG o WEBP y el 75.3 % de las de DALL·E 3 tienen una extensión que no corresponde.</p>
+      <div class="sol">→ apertura con Pillow y conversión a RGB; el formato nunca es variable</div>
+    </div>
+    <div class="panel trampa aparece an" style="transition-delay:.5s">
+      <h3><svg class="ic" viewBox="0 0 46 46" fill="none" stroke="#FF6B8B" stroke-width="2.5"><rect x="4" y="4" width="38" height="38" rx="2"/><rect x="4" y="22" width="20" height="20"/></svg>Resolución</h3>
+      <p>Reales casi todas de 512×512; <b>775</b> falsas de DALL·E 3 de 1024² y <b>175</b> de Imagen de 1536² sin equivalente real.</p>
+      <div class="sol">→ se apartan como conjunto prueba_extra, sin reescalar</div>
+    </div>
+    <div class="panel trampa aparece an" style="transition-delay:.7s">
+      <h3><svg class="ic" viewBox="0 0 46 46" fill="none" stroke="#FF6B8B" stroke-width="2.5"><rect x="6" y="6" width="22" height="22" rx="2"/><rect x="18" y="18" width="22" height="22" rx="2"/></svg>Calidad y duplicados</h3>
+      <p><b>13</b> falsas totalmente negras, duplicados exactos y <b>93</b> reales compartidas entre generadores.</p>
+      <div class="sol">→ exclusión por pareja completa y partición por grupos</div>
+    </div>
+  </div>
+  <aside class="notas">Cada hallazgo es un atajo potencial: si no se neutraliza, el modelo aprende la marca de agua, el formato o el tamaño en vez de la huella del generador.</aside>
+</section>
+
+<!-- ================= 5. LIMPIEZA Y PARTICIÓN ================= -->
+<section class="slide" data-sec="02 // PREPROCESAMIENTO">
+  <div class="kicker decode">Limpieza y partición</div>
+  <h2>Partición por grupos: <em>la pareja nunca se separa</em></h2>
+  <div class="fila">
+    <div class="col panel" style="flex:.85">
+      <h3>Parejas excluidas</h3>
+      <table class="t">
+        <tr><th>Motivo</th><th style="text-align:right">Parejas</th></tr>
+        <tr><td>Falsa de 1024 o 1536 px (→ prueba_extra)</td><td class="n">895</td></tr>
+        <tr><td>Real duplicada</td><td class="n">56</td></tr>
+        <tr><td>Falsa totalmente negra</td><td class="n">13</td></tr>
+        <tr><td>Falsa duplicada</td><td class="n">5</td></tr>
+        <tr><td>Falsa de 64×64</td><td class="n">1</td></tr>
+        <tr class="tot"><td>Total</td><td class="n">970</td></tr>
+      </table>
+      <p class="nota" style="margin-top:16px">Se excluye siempre la pareja completa, para que cada real conserve su falsa.</p>
+    </div>
+    <div class="col" style="flex:1.15">
+      <p style="margin-bottom:12px"><b>Grupo</b> = foto real de origen. <span class="mono cy">StratifiedGroupKFold</span>, 20 pliegues estratificados por generador × clase:</p>
+      <div class="pliegues" id="pliegues"></div>
+      <div class="leyenda" style="margin-bottom:28px">
+        <span><i style="background:#5CE1E6"></i>Entrenamiento · 14 pliegues</span>
+        <span><i style="background:#3A9AA8"></i>Validación · 3</span>
+        <span><i style="background:#2B607A"></i>Prueba · 3</span>
+      </div>
+      <div id="g-particion"></div>
+      <p class="nota" style="margin-top:14px">Verificado con aserciones automáticas · huella MD5 de la partición: 79484158318de0d31cd4d71cb066f65e</p>
+    </div>
+  </div>
+  <aside class="notas">Si una real queda en entrenamiento y su falsa en prueba, el modelo podría apoyarse en el contenido. Con grupos, la pareja y las fotos compartidas entre generadores caen en el mismo conjunto. Prueba se usa una sola vez.</aside>
+</section>
+
+<!-- ================= 6. TRANSFORMACIONES ================= -->
+<section class="slide" data-sec="02 // PREPROCESAMIENTO">
+  <div class="kicker decode">Transformaciones comunes a todos los modelos</div>
+  <h2>Todos los modelos ven <em>la misma imagen</em></h2>
+  <div class="fila" style="align-items:center;gap:56px">
+    <div class="recorte"><img src="__IMG_FAKE__" alt="Imagen original"><div class="franja an"></div><div class="caja an"></div></div>
+    <svg width="70" height="40" viewBox="0 0 70 40"><path d="M0 20h60M48 8l14 12-14 12" fill="none" stroke="#5CE1E6" stroke-width="3"/></svg>
+    <div>
+      <div class="zoom an"><img src="__IMG_FAKE__" alt="Recorte de 224"></div>
+      <div class="nota" style="margin-top:10px;text-align:center">recorte 224 × 224 · resolución nativa</div>
+    </div>
+    <div class="col">
+      <ul class="lista">
+        <li class="aparece an" style="transition-delay:.3s"><b class="fake">Recorte del 10 % inferior</b>: elimina la marca de agua de SD.</li>
+        <li class="aparece an" style="transition-delay:1.3s"><b class="cy">Recorte de 224 × 224</b>: aleatorio + volteo horizontal en entrenamiento; central en validación y prueba.</li>
+        <li class="aparece an" style="transition-delay:2.3s"><b>Sin reescalar</b>: preserva las altas frecuencias y no introduce una huella de interpolación.</li>
+        <li class="aparece an" style="transition-delay:2.6s">Normalización con las estadísticas del preentrenamiento (ImageNet o CLIP).</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notas">Reescalar sólo las falsas grandes dejaría una huella exclusiva de la clase fake. El recorte central garantiza que el modelo base, la CNN y los ViT evalúan exactamente los mismos píxeles.</aside>
+</section>
+
+<!-- ================= 7a. MODELO BASE Y CNN ================= -->
+<section class="slide" data-sec="02 // MODELOS">
+  <div class="kicker decode">Fundamentos · familias 1 y 2</div>
+  <h2>Características hechas a mano y <em>CNN</em></h2>
+  <div class="fila">
+    <div class="col panel aparece an" style="transition-delay:.1s">
+      <h3><span class="tag-fam" style="background:var(--base)"></span>Modelo base: 77 características</h3>
+      <div class="mat"><i>x</i> = [ <i>x</i><sub>color</sub> ∈ ℝ<sup>11</sup>, <i>x</i><sub>LBP</sub> ∈ ℝ<sup>30</sup>, <i>x</i><sub>Fourier</sub> ∈ ℝ<sup>32</sup>, <i>x</i><sub>ruido</sub> ∈ ℝ<sup>4</sup> ]</div>
+      <div class="bloque-mat"><div class="tt">Textura · LBP uniforme (P = 8, R = 1)</div>
+        <div class="mat">LBP(<i>c</i>) = <span class="op">Σ</span><sub><i>p</i>=0</sub><sup>7</sup> <i>s</i>(<i>g<sub>p</sub></i> − <i>g<sub>c</sub></i>) 2<sup><i>p</i></sup>,&nbsp; <i>s</i>(<i>u</i>) = 𝟙[<i>u</i> ≥ 0]</div></div>
+      <div class="bloque-mat"><div class="tt">Espectro · perfil radial en 32 bandas</div>
+        <div class="mat"><i>P<sub>k</sub></i> = mean<sub>‖<i>ω</i>‖ ∈ banda <i>k</i></sub> log(1 + |𝓕{<i>I</i> − <i>Ī</i>}(<i>ω</i>)|)</div></div>
+      <div class="bloque-mat"><div class="tt">Residuo de ruido</div>
+        <div class="mat"><i>r</i> = <i>I</i> − Med<sub>3×3</sub>(<i>I</i>) &nbsp;→&nbsp; σ, E|<i>r</i>|, curtosis, autocorrelación</div></div>
+      <div class="bloque-mat"><div class="tt">Clasificadores · XGBoost, Random Forest, SVM-RBF</div>
+        <div class="mat" style="font-size:26px">𝓛 = <span class="op">Σ</span><sub><i>i</i></sub> ℓ(<i>y<sub>i</sub></i>, <i>ŷ<sub>i</sub></i>) + <span class="op">Σ</span><sub><i>k</i></sub> (<i>γT<sub>k</sub></i> + ½<i>λ</i>‖<i>w<sub>k</sub></i>‖²) &nbsp;·&nbsp; <i>K</i>(<i>x</i>, <i>x</i>′) = e<sup>−<i>γ</i>‖<i>x</i> − <i>x</i>′‖²</sup></div></div>
+    </div>
+    <div class="col panel aparece an" style="transition-delay:.5s">
+      <h3><span class="tag-fam" style="background:var(--cnn)"></span>CNN: ResNet-50 con fine-tuning</h3>
+      <div class="bloque-mat"><div class="tt">Convolución</div>
+        <div class="mat">(<i>X</i> ⋆ <i>K</i>)<sub><i>i,j</i></sub> = <span class="op">Σ</span><sub><i>m</i></sub><span class="op">Σ</span><sub><i>n</i></sub> <i>X</i><sub><i>i</i>+<i>m</i>, <i>j</i>+<i>n</i></sub> <i>K</i><sub><i>m,n</i></sub></div>
+        <div class="def">Filtros locales con pesos compartidos; el campo receptivo crece con la profundidad.</div></div>
+      <div class="bloque-mat"><div class="tt">Bloque residual</div>
+        <div class="mat"><i>y</i> = 𝓕(<i>x</i>, {<i>W<sub>i</sub></i>}) + <i>x</i></div>
+        <div class="def">La conexión identidad preserva el gradiente y permite entrenar 50 capas (≈ 25.6 M parámetros).</div></div>
+      <div class="bloque-mat"><div class="tt">Cabeza y pérdida</div>
+        <div class="mat"><i>p̂</i> = <i>σ</i>(<i>w</i><sup>⊤</sup><i>h</i> + <i>b</i>), &nbsp;<i>h</i> ∈ ℝ<sup>2048</sup></div>
+        <div class="mat" style="font-size:26px">𝓛<sub>BCE</sub> = −<span class="frac"><span>1</span><span><i>N</i></span></span><span class="op">Σ</span> [<i>y</i> log <i>p̂</i> + (1 − <i>y</i>) log(1 − <i>p̂</i>)]</div></div>
+      <div class="def"><b>Entrenamiento:</b> pesos de ImageNet-1k · 1 época sólo la cabeza (η = 10⁻³) · después toda la red con AdamW (η<sub>cabeza</sub> = 10⁻⁴, η<sub>cuerpo</sub> = 10⁻⁵) · dropout 0.2 · lotes de 32 · early stopping sobre AUC de validación (paciencia 3, máx. 10 épocas).</div>
+    </div>
+  </div>
+  <aside class="notas">Modelo base: nosotros diseñamos qué medir. CNN: la red aprende sus propios filtros. Aquí va su analogía.</aside>
+</section>
+
+<!-- ================= 7b. ViT ================= -->
+<section class="slide" data-sec="02 // MODELOS">
+  <div class="kicker decode">Fundamentos · familia 3</div>
+  <h2>Vision Transformers: <em>congelados</em> y con <em>fine-tuning</em></h2>
+  <div class="fila">
+    <div class="col panel aparece an" style="transition-delay:.1s;flex:1.1">
+      <h3>Arquitectura ViT (Dosovitskiy et al., 2021)</h3>
+      <div class="bloque-mat"><div class="tt">Parches</div>
+        <div class="mat"><i>x</i> ∈ ℝ<sup><i>H</i>×<i>W</i>×<i>C</i></sup> → <i>x<sub>p</sub></i> ∈ ℝ<sup><i>N</i>×(<i>P</i>²<i>C</i>)</sup>,&nbsp; <i>N</i> = <i>HW</i>/<i>P</i>² = 196 &nbsp;(<i>P</i> = 16)</div></div>
+      <div class="bloque-mat"><div class="tt">Embedding de entrada</div>
+        <div class="mat"><i>z</i><sub>0</sub> = [<i>x</i><sub>cls</sub>; <i>x<sub>p</sub></i><sup>1</sup><i>E</i>; … ; <i>x<sub>p</sub></i><sup><i>N</i></sup><i>E</i>] + <i>E</i><sub>pos</sub></div></div>
+      <div class="bloque-mat"><div class="tt">Autoatención</div>
+        <div class="mat">Attn(<i>Q</i>, <i>K</i>, <i>V</i>) = softmax<span style="font-size:1.3em">(</span><span class="frac"><span><i>QK</i><sup>⊤</sup></span><span>√<i>d<sub>k</sub></i></span></span><span style="font-size:1.3em">)</span><i>V</i></div>
+        <div class="def"><i>Q</i> = <i>zW<sub>Q</sub></i>, <i>K</i> = <i>zW<sub>K</sub></i>, <i>V</i> = <i>zW<sub>V</sub></i>: cada parche pondera a todos los demás desde la primera capa.</div></div>
+      <div class="bloque-mat"><div class="tt">Bloque del encoder (ℓ = 1…L)</div>
+        <div class="mat"><i>z</i>′<sub>ℓ</sub> = MSA(LN(<i>z</i><sub>ℓ−1</sub>)) + <i>z</i><sub>ℓ−1</sub>, &nbsp;<i>z</i><sub>ℓ</sub> = MLP(LN(<i>z</i>′<sub>ℓ</sub>)) + <i>z</i>′<sub>ℓ</sub></div></div>
+    </div>
+    <div class="col" style="flex:.9;display:flex;flex-direction:column;gap:24px">
+      <div class="panel aparece an" style="transition-delay:.5s">
+        <h3><span class="tag-fam" style="background:var(--vitA)"></span>Nivel A: extractor congelado</h3>
+        <div class="mat"><i>h</i> = <i>f<sub>θ</sub></i>(<i>x</i>) ∈ ℝ<sup><i>d</i></sup>, θ fijo; &nbsp;<i>p̂</i> = <i>σ</i>(<i>w</i><sup>⊤</sup><i>h</i> + <i>b</i>) o MLP</div>
+        <div class="def"><b>DINOv2 ViT-S/14</b> (<i>d</i> = 384, autodestilación sin etiquetas, 142 M imágenes) · <b>CLIP ViT-B/16</b> (<i>d</i> = 512) y <b>ViT-L/14</b> (<i>d</i> = 768), preentrenamiento contrastivo con 400 M pares imagen–texto:</div>
+        <div class="mat" style="font-size:25px">𝓛<sub>CLIP</sub> = −<span class="frac"><span>1</span><span><i>N</i></span></span><span class="op">Σ</span><sub><i>i</i></sub> log <span class="frac"><span>exp(⟨<i>u<sub>i</sub></i>, <i>t<sub>i</sub></i>⟩/<i>τ</i>)</span><span><span class="op">Σ</span><sub><i>j</i></sub> exp(⟨<i>u<sub>i</sub></i>, <i>t<sub>j</sub></i>⟩/<i>τ</i>)</span></span></div>
+        <div class="def">Enfoque de Ojha, Li y Lee (2023). Clasificador elegido con validación cruzada agrupada.</div>
+      </div>
+      <div class="panel aparece an" style="transition-delay:.9s">
+        <h3><span class="tag-fam" style="background:var(--vitB)"></span>Nivel B: ViT-Small/16 con fine-tuning</h3>
+        <div class="def">Se actualiza θ completo. Pesos de ImageNet-21k → 1k · AdamW (η<sub>cabeza</sub> = 5·10⁻⁴, η<sub>cuerpo</sub> = 5·10⁻⁵) · weight decay 0.05 · mismo esquema que la ResNet-50, máx. 8 épocas.</div>
+      </div>
+    </div>
+  </div>
+  <aside class="notas">Diferencia clave con la CNN: interacción global entre parches desde la primera capa. Nivel A no modifica la red; Nivel B sí. Aquí va su analogía.</aside>
+</section>
+
+<!-- ================= 8. COMPARACIÓN GENERAL ================= -->
+<section class="slide" data-sec="03 // RESULTADOS">
+  <div class="kicker decode">Comparación general · conjunto de prueba (n = 1,662)</div>
+  <h2>Las redes profundas superan <em>con claridad</em> al modelo base</h2>
+  <div class="fila">
+    <div class="col" style="flex:1.55"><div id="g-comparacion"></div></div>
+    <div class="col" style="flex:.6;display:flex;flex-direction:column;gap:24px;padding-top:30px">
+      <div class="panel aparece an" style="transition-delay:1.4s"><div class="nota">MEJOR MODELO BASE</div>
+        <div style="font-family:var(--f-tit);font-size:72px;color:var(--base);font-weight:700">0.945</div><p style="font-size:22px">SVM-RBF</p></div>
+      <div class="panel aparece an" style="transition-delay:1.7s"><div class="nota">REDES PROFUNDAS</div>
+        <div style="font-family:var(--f-tit);font-size:72px;color:var(--ink);font-weight:700">0.995–0.998</div><p style="font-size:22px">ResNet-50 · CLIP ViT-L/14 · ViT-Small</p></div>
+      <p class="nota aparece an" style="transition-delay:2s">Con CLIP ViT-L/14 hasta una regresión logística llega a 0.995: las clases son casi linealmente separables en ese embedding.</p>
+    </div>
+  </div>
+  <aside class="notas">XGBoost y RF memorizan (AUC train = 1.0) y caen 0.06–0.07 en prueba. En el Nivel A el extractor importa más que el clasificador: DINOv2 no pasa de 0.938.</aside>
+</section>
+
+<!-- ================= 9. ROC ================= -->
+<section class="slide" data-sec="03 // RESULTADOS">
+  <div class="kicker decode">Curvas ROC · conjunto de prueba</div>
+  <h2>Dentro de la distribución, los profundos <em>empatan</em></h2>
+  <div class="fila">
+    <div class="col" style="flex:1.3"><div id="g-roc"></div></div>
+    <div class="col" style="flex:.7;padding-top:20px">
+      <div class="panel"><div id="ley-roc"></div></div>
+      <p class="nota" style="margin-top:22px">Eje x en escala logarítmica para separar las curvas en la región de pocos falsos positivos.</p>
+      <p style="font-size:24px;margin-top:18px">Los modelos con fine-tuning tienen recall ≈ 0.995 pero precisión 0.935–0.946: casi nunca dejan pasar una falsa, a costa de marcar algunas reales.</p>
+    </div>
+  </div>
+  <aside class="notas">Las tres curvas profundas son prácticamente indistinguibles; la del SVM queda claramente debajo con pocos falsos positivos. La diferencia real aparece fuera de la distribución.</aside>
+</section>
+
+<!-- ================= 10a. RESOLUCIONES NO VISTAS ================= -->
+<section class="slide" data-sec="03 // GENERALIZACIÓN">
+  <div class="kicker decode">Generalización · resoluciones no vistas</div>
+  <h2>Fuera de la distribución, <em>CLIP congelado</em> casi no cae</h2>
+  <div class="fila">
+    <div class="col" style="flex:1.45"><div id="g-extra"></div></div>
+    <div class="col" style="flex:.55;padding-top:30px">
+      <div class="panel"><div class="leyenda" style="flex-direction:column;gap:14px">
+        <span><svg width="22" height="22"><circle cx="11" cy="11" r="8" fill="none" stroke="#A9BCD9" stroke-width="2.5"/></svg> Prueba (512 × 512)</span>
+        <span><svg width="22" height="22"><circle cx="11" cy="11" r="9" fill="#A9BCD9"/></svg> prueba_extra (falsas de 1024 y 1536)</span></div></div>
+      <p style="font-size:24px;margin-top:24px">Los modelos que aprenden huellas de bajo nivel pierden más. Con las falsas de 1536 de Imagen, el recall de la ResNet-50 cae a <b>0.408</b>.</p>
+      <p style="font-size:24px">El mejor en prueba (ViT-Small) <b>no</b> es el que mejor generaliza.</p>
+    </div>
+  </div>
+  <aside class="notas">prueba_extra: 815 parejas con falsas de alta resolución cuyas reales no aparecen en la partición principal. CLIP ViT-L/14 + LR pierde menos de un punto.</aside>
+</section>
+
+<!-- ================= 10b. DEJAR UN GENERADOR FUERA ================= -->
+<section class="slide" data-sec="03 // GENERALIZACIÓN">
+  <div class="kicker decode">Generalización · dejar un generador fuera</div>
+  <h2>Ante un generador <em>nunca visto</em></h2>
+  <div class="fila">
+    <div class="col" style="flex:1.45"><div id="g-logo"></div></div>
+    <div class="col" style="flex:.55;padding-top:30px">
+      <div class="panel"><div class="leyenda" style="flex-direction:column;gap:14px">
+        <span><svg width="22" height="22"><circle cx="11" cy="11" r="8" fill="none" stroke="#A9BCD9" stroke-width="2.5"/></svg> Entrenado con los cuatro</span>
+        <span><svg width="22" height="22"><circle cx="11" cy="11" r="9" fill="#A9BCD9"/></svg> Sin ese generador</span>
+        <span><i style="background:var(--base)"></i>SVM-RBF</span><span><i style="background:var(--vitA)"></i>CLIP ViT-L/14 + LR</span></div></div>
+      <p style="font-size:24px;margin-top:24px">AUC promedio: <b style="color:var(--vitA)">0.978</b> vs <b style="color:var(--base)">0.884</b>.</p>
+      <p style="font-size:24px">Sin GLIDE, el AUC sigue en 0.944 pero con umbral 0.5 sólo detecta el <b class="fake">42.7 %</b>: el orden se conserva, la calibración no.</p>
+    </div>
+  </div>
+  <aside class="notas">Se reentrena con tres generadores y se vuelve a buscar hiperparámetros en cada pliegue. GLIDE es el más antiguo y distinto del grupo. Recalibrar el umbral con pocas imágenes del generador nuevo es una mejora directa.</aside>
+</section>
+
+<!-- ================= 11. AUDITORÍA Y ROBUSTEZ ================= -->
+<section class="slide" data-sec="03 // AUDITORÍA">
+  <div class="kicker decode">Auditoría de fugas y robustez</div>
+  <h2>¿Fuga, atajo o <em>señal real</em>?</h2>
+  <div class="fila">
+    <div class="col panel" style="flex:.8">
+      <h3>Auditoría</h3>
+      <table class="t" id="t-auditoria">
+        <tr class="aparece an" style="transition-delay:.1s"><td>Grupos en más de un conjunto</td><td class="n">0 ✓</td></tr>
+        <tr class="aparece an" style="transition-delay:.3s"><td>Parejas separadas</td><td class="n">0 ✓</td></tr>
+        <tr class="aparece an" style="transition-delay:.5s"><td>Archivos idénticos (MD5) entre conjuntos</td><td class="n">0 ✓</td></tr>
+        <tr class="aparece an" style="transition-delay:.7s"><td>Casi duplicados de la misma clase entre conjuntos</td><td class="n">0 ✓</td></tr>
+        <tr class="aparece an" style="transition-delay:.9s"><td>AUC de un bosque <b>sólo con metadatos</b> del archivo</td><td class="n" style="color:var(--cyan)">0.656</td></tr>
+      </table>
+      <p style="font-size:22px;margin-top:16px">Tras recomprimir todo a JPEG, las falsas de DALL·E 3 que eran PNG/WEBP se siguen detectando entre 97.1 % y 98.5 %: <b>el formato no es un atajo</b>.</p>
+    </div>
+    <div class="col" style="flex:1.2">
+      <div id="g-robustez"></div>
+    </div>
+  </div>
+  <aside class="notas">Misma perturbación a reales y falsas de prueba, sin reentrenar. JPEG y reescalado cambian el AUC ≤ 0.011. El desenfoque borra las altas frecuencias: accuracy cae a 0.55–0.72 porque casi todas las reales pasan a "fake".</aside>
+</section>
+
+<!-- ================= 12. SESGO DE LA CLASE REAL ================= -->
+<section class="slide" data-sec="03 // DISCUSIÓN">
+  <div class="kicker decode">Discusión · homogeneidad de la clase real</div>
+  <h2>El fine-tuning aprende un concepto <em>estrecho</em> de «real»</h2>
+  <div class="fila">
+    <div class="col" style="flex:1.35"><div id="g-sesgo"></div></div>
+    <div class="col" style="flex:.65;padding-top:20px">
+      <div class="panel"><div class="leyenda" style="flex-direction:column;gap:14px">
+        <span><i style="background:var(--gris)"></i>Reescaladas a 512 (n = 1,654)</span>
+        <span><i style="background:var(--rojo)"></i>Resolución original (n = 7)</span></div></div>
+      <p style="font-size:24px;margin-top:24px">% de reales de validación y prueba clasificadas como <b class="fake">fake</b>.</p>
+      <p style="font-size:24px">No es una fuga (el procesamiento es igual en entrenamiento y prueba), pero el desempeño se apoya en lo homogénea que es la clase real. <b>CLIP congelado es el menos afectado.</b></p>
+      <p class="nota">Evidencia basada en sólo 7 imágenes.</p>
+    </div>
+  </div>
+  <aside class="notas">Casi todas las reales de COCO/Flickr30k se reescalaron a 512 al construir DeepGuardDB; sólo 18 conservan su resolución original. Los modelos con fine-tuning asocian "real" con ese procesamiento.</aside>
+</section>
+
+<!-- ================= 13. CONCLUSIONES ================= -->
+<section class="slide" data-sec="04 // CONCLUSIONES">
+  <div class="kicker decode">Conclusiones</div>
+  <div class="nota" style="margin-bottom:10px">MODELO ELEGIDO</div>
+  <div class="heroe entra-glitch"><span class="tag-fam" style="background:var(--vitA);width:30px;height:30px"></span>CLIP ViT-L/14 congelado + regresión logística</div>
+  <div class="stats">
+    <div class="stat panel"><div class="num" data-cuenta="0.995" data-dec="3">0.995</div><div class="lab">AUC en prueba</div></div>
+    <div class="stat panel"><div class="num" data-cuenta="0.986" data-dec="3">0.986</div><div class="lab">AUC con resoluciones no vistas</div></div>
+    <div class="stat panel"><div class="num" data-cuenta="0.978" data-dec="3">0.978</div><div class="lab">AUC medio con un generador fuera</div></div>
+  </div>
+  <ul class="lista">
+    <li class="aparece an" style="transition-delay:.4s">Las representaciones aprendidas superan a las características hechas a mano: <b>0.945 → 0.995–0.998</b>.</li>
+    <li class="aparece an" style="transition-delay:.7s">Dentro de la distribución los profundos empatan; <b>la diferencia aparece fuera de ella</b>, y ahí gana CLIP congelado con el clasificador más simple.</li>
+    <li class="aparece an" style="transition-delay:1s">Sin fugas ni atajos por formato, pero todos dependen de las altas frecuencias. <b>Trabajo futuro:</b> aumento con desenfoque y recompresión, recalibrar el umbral ante generadores nuevos y probar reales de otras fuentes.</li>
+  </ul>
+  <aside class="notas">Se elige CLIP ViT-L/14 + LR aunque el ViT-Small tenga el AUC de prueba más alto (0.998), porque es el más robusto fuera de distribución y el menos afectado por el sesgo de la clase real.</aside>
+</section>
+
+<!-- ================= 14. PREGUNTAS ================= -->
+<section class="slide" data-sec="04 // FIN">
+  <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+    <div class="kicker decode">Gracias</div>
+    <h1 style="font-size:150px;margin:20px 0"><span class="glitch" data-texto="¿PREGUNTAS?">¿PREGUNTAS?</span></h1>
+    <p class="mono" style="font-size:24px">github · Proyecto_ML_Clasificador_Imagenes_IA_vs_Humanos · DeepGuardDB (Reghioua et al., 2024)</p>
+  </div>
+  <aside class="notas">Diapositivas de respaldo a continuación: métricas completas, AUC por generador, matrices de confusión, importancia de características y transformaciones.</aside>
+</section>
+
+<!-- ================= RESPALDO ================= -->
+<section class="slide" data-sec="A1 // RESPALDO">
+  <div class="respaldo-tag">RESPALDO</div>
+  <h2 style="font-size:48px">Métricas de los 11 modelos</h2>
+  <table class="t" style="font-size:22px">
+    <tr><th>Familia</th><th>Modelo</th><th>AUC train</th><th>AUC val</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1 macro</th><th>AUC test</th></tr>
+    <tbody id="t-completa"></tbody>
+  </table>
+  <p class="nota" style="margin-top:14px">Columnas 5 a 9 sobre el conjunto de prueba, umbral 0.5. Selección de modelos sólo con validación.</p>
+</section>
+
+<section class="slide" data-sec="A2 // RESPALDO">
+  <div class="respaldo-tag">RESPALDO</div>
+  <h2 style="font-size:48px">AUC en prueba por generador</h2>
+  <div class="fila">
+    <div class="col"><table class="t" style="font-size:26px">
+      <tr><th>Modelo</th><th style="text-align:right">SD</th><th style="text-align:right">DALL·E 3</th><th style="text-align:right">Imagen</th><th style="text-align:right">GLIDE</th></tr>
+      <tr><td>SVM-RBF</td><td class="n">0.9182</td><td class="n">0.9675</td><td class="n">0.9559</td><td class="n">0.9931</td></tr>
+      <tr><td>ResNet-50</td><td class="n">0.9937</td><td class="n">0.9950</td><td class="n">0.9970</td><td class="n">0.9993</td></tr>
+      <tr><td>CLIP ViT-L/14 + MLP</td><td class="n">0.9938</td><td class="n">0.9999</td><td class="n">0.9915</td><td class="n">0.9995</td></tr>
+      <tr><td>ViT-Small (fine-tuning)</td><td class="n">0.9963</td><td class="n">0.9985</td><td class="n">0.9987</td><td class="n">1.0000</td></tr>
+    </table>
+    <p style="font-size:24px;margin-top:24px">SD es el más difícil para el modelo base (0.918): es el más numeroso y mezcla cuatro tandas de generación. GLIDE es el más fácil (0.993), coherente con su espectro tan distinto. Con modelos profundos todos superan 0.99.</p></div>
+    <div class="col panel"><h3>Importancia por familia de características</h3><div id="g-importancia"></div>
+      <p class="nota">Caída del AUC de validación al permutar cada familia (modelo base).</p></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="A3 // RESPALDO">
+  <div class="respaldo-tag">RESPALDO</div>
+  <h2 style="font-size:48px">Matrices de confusión normalizadas en prueba</h2>
+  <div class="fig-clara"><img src="__IMG_FIG28__" alt="Matrices de confusión"></div>
+  <p style="font-size:24px;margin-top:24px">ViT-Small: 52 errores en 1,662 imágenes (47 falsos positivos, 5 falsos negativos). Más de la mitad de los falsos positivos son fotos de COCO con compresión fuerte, desenfoque o colores lavados.</p>
+</section>
+
+<section class="slide" data-sec="A4 // RESPALDO">
+  <div class="respaldo-tag">RESPALDO</div>
+  <h2 style="font-size:48px">Transformaciones: antes y después</h2>
+  <div class="fig-clara"><img src="__IMG_FIG13__" alt="Transformaciones"></div>
+  <p class="nota" style="margin-top:16px">Línea roja: recorte del 10 % inferior. Cuadro amarillo: recorte central de 224. Fila 2: recortes aleatorios de entrenamiento; fila 3: recorte central de evaluación.</p>
+</section>
+
+<section class="slide" data-sec="A5 // RESPALDO">
+  <div class="respaldo-tag">RESPALDO</div>
+  <h2 style="font-size:48px">Configuración experimental y reproducibilidad</h2>
+  <div class="fila">
+    <div class="col panel"><ul class="lista">
+      <li>Hiperparámetros del modelo base: búsqueda aleatoria (XGBoost, RF) o en malla (SVM) con CV de 5 pliegues agrupada por foto real.</li>
+      <li>StandardScaler dentro del Pipeline del SVM: se ajusta sólo con cada pliegue de entrenamiento.</li>
+      <li>Checkpoints y representante de cada familia elegidos con validación; prueba usada una sola vez.</li>
+    </ul></div>
+    <div class="col panel"><ul class="lista">
+      <li>Semilla <span class="mono cy">random_state = 42</span> en Python, NumPy, scikit-learn y PyTorch; cuDNN determinista.</li>
+      <li>GTX 1070 (8 GB) · Python 3.12 · PyTorch 2.7.1 (CUDA 11.8) · scikit-learn 1.8 · XGBoost 3.4 · timm 1.0 · open_clip 4.2.</li>
+      <li><span class="mono cy">python proyecto_final.py</span> reproduce todas las métricas con las cachés en ≈ 6 min.</li>
+    </ul></div>
+  </div>
+</section>
+
+<div id="pie"><span id="pie-sec"></span><span><span id="reloj">00:00</span> &nbsp;·&nbsp; <span id="pie-num"></span></span></div>
+<div id="barra"></div>
+<div id="notas"><h4>NOTAS DEL ORADOR</h4><div id="notas-txt"></div></div>
+<div id="tip"></div>
+</div>
+
+<script>
+// ===================== Datos (resultados/*.csv) =====================
+const FAM = {base:'#D9893B', cnn:'#4C8DF6', vitA:'#14AEB3', vitB:'#A979F0'};
+const MODELOS = [
+  // familia, nombre, auc train, val, acc, prec, rec, f1, auc test, prueba_extra
+  ['base','XGBoost',1.0000,.9475,.8664,.8621,.8724,.8664,.9372,.8405],
+  ['base','Random Forest',1.0000,.9329,.8460,.8419,.8520,.8460,.9268,.8186],
+  ['base','SVM-RBF',.9808,.9481,.8779,.8703,.8881,.8778,.9449,.8001],
+  ['cnn','ResNet-50',.9993,.9961,.9627,.9345,.9952,.9627,.9951,.9282],
+  ['vitA','DINOv2 ViT-S/14 + LR',.9246,.9076,.8321,.8294,.8363,.8321,.9096,.9147],
+  ['vitA','DINOv2 ViT-S/14 + MLP',.9973,.9342,.8724,.8663,.8809,.8724,.9379,.9154],
+  ['vitA','CLIP ViT-B/16 + LR',.9943,.9930,.9501,.9463,.9543,.9501,.9901,.9782],
+  ['vitA','CLIP ViT-B/16 + MLP',.9994,.9941,.9573,.9450,.9711,.9573,.9916,.9676],
+  ['vitA','CLIP ViT-L/14 + LR',.9990,.9950,.9639,.9628,.9651,.9639,.9948,.9863],
+  ['vitA','CLIP ViT-L/14 + MLP',.9998,.9957,.9705,.9722,.9687,.9705,.9955,.9809],
+  ['vitB','ViT-Small (fine-tuning)',.9997,.9989,.9687,.9462,.9940,.9687,.9977,.9566],
+];
+const ELEGIDO = 'CLIP ViT-L/14 + LR';
+const ROC = __ROC__;
+const FAM_NOMBRE = {base:'Modelo base', cnn:'CNN', vitA:'ViT Nivel A', vitB:'ViT Nivel B'};
+
+// ===================== Utilidades SVG =====================
+const NS = 'http://www.w3.org/2000/svg';
+function E(tag, at, padre, txt){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;if(padre)padre.appendChild(e);return e}
+function lienzo(id,w,h){const s=E('svg',{viewBox:`0 0 ${w} ${h}`,width:w,height:h});document.getElementById(id).appendChild(s);return s}
+const f3 = v => v.toFixed(3);
+const tip = document.getElementById('tip');
+function conTip(el, texto){el.style.cursor='default';
+  el.addEventListener('mouseenter',()=>{tip.innerHTML=texto;tip.style.display='block'});
+  el.addEventListener('mousemove',ev=>{const r=document.getElementById('escenario').getBoundingClientRect(),s=r.width/1920;
+    tip.style.left=((ev.clientX-r.left)/s+18)+'px';tip.style.top=((ev.clientY-r.top)/s-14)+'px'});
+  el.addEventListener('mouseleave',()=>tip.style.display='none')}
+function ejeX(g,x,y0,y1,ticks,fmt){const ej=E('g',{class:'ejes'},g);
+  ticks.forEach(t=>{E('line',{x1:x(t),x2:x(t),y1:y0,y2:y1},ej);E('text',{x:x(t),y:y1+30,'text-anchor':'middle'},ej,fmt(t))})}
+
+// ---------- Parejas por generador (barras verticales, una serie) ----------
+(function(){
+  const d=[['Stable Diffusion',2675],['DALL·E 3',2150],['Imagen',1175],['GLIDE',500]];
+  const W=720,H=440,s=lienzo('g-generadores',W,H),b=70,top=40,h=H-b-top,max=3000,bw=110,gap=(W-4*bw)/5;
+  const ej=E('g',{class:'ejes'},s);[0,1000,2000,3000].forEach(t=>{const y=top+h-h*t/max;E('line',{x1:0,x2:W,y1:y,y2:y},ej)});
+  d.forEach(([n,v],i)=>{const x=gap+i*(bw+gap),bh=h*v/max,y=top+h-bh;
+    const r=E('path',{d:`M${x},${top+h} V${y+4} q0,-4 4,-4 H${x+bw-4} q4,0 4,4 V${top+h} Z`,fill:'#5CE1E6','fill-opacity':.85,class:'crece-y an',style:`transition-delay:${.15*i}s`},s);
+    conTip(r,`${n}: <b>${v.toLocaleString('en-US')}</b> parejas (${(100*v/6500).toFixed(1)} %)`);
+    E('text',{x:x+bw/2,y:y-12,'text-anchor':'middle',class:'val pop an',style:`transition-delay:${.15*i+.9}s`},s,v.toLocaleString('en-US'));
+    E('text',{x:x+bw/2,y:H-28,'text-anchor':'middle',fill:'#A9BCD9','font-size':21},s,n)});
+})();
+
+// ---------- Pliegues ----------
+(function(){
+  const c=document.getElementById('pliegues');
+  for(let i=0;i<20;i++){const d=document.createElement('div');d.className='pl';d.textContent=i+1;
+    const col=i<14?'#5CE1E6':i<17?'#3A9AA8':'#2B607A';d.dataset.col=col;d.style.transitionDelay=(i*.06)+'s';c.appendChild(d)}
+})();
+// ---------- Tamaños de la partición (barra segmentada) ----------
+(function(){
+  const d=[['Entrenamiento',7738,'#5CE1E6'],['Validación',1660,'#3A9AA8'],['Prueba',1662,'#2B607A']];
+  const W=920,H=200,s=lienzo('g-particion',W,H),tot=11060;let x=0;
+  E('text',{x:0,y:24,fill:'#A9BCD9','font-size':22},s,'Partición principal: 11,060 imágenes (70 / 15 / 15)');
+  d.forEach(([n,v,c],i)=>{const w=(W)*v/tot-3;
+    const r=E('rect',{x:x,y:40,width:w,height:56,rx:4,fill:c,class:'crece-x an',style:`transition-delay:${.9+.35*i}s`},s);
+    conTip(r,`${n}: <b>${v.toLocaleString('en-US')}</b> imágenes`);
+    E('text',{x:x+w/2,y:76,'text-anchor':'middle',fill:'#060D1C','font-size':22,'font-weight':600,'font-family':'Consolas,monospace',class:'pop an',style:`transition-delay:${1.4+.35*i}s`},s,v.toLocaleString('en-US'));
+    x+=w+3});
+  const r=E('rect',{x:0,y:126,width:W*1630/tot,height:40,rx:4,fill:'none',stroke:'#FF6B8B','stroke-width':2,'stroke-dasharray':'6 5',class:'crece-x an',style:'transition-delay:2.2s'},s);
+  E('text',{x:W*1630/tot+16,y:154,fill:'#FF6B8B','font-size':22,class:'pop an',style:'transition-delay:2.6s'},s,'prueba_extra: 1,630 (resoluciones no vistas, aparte)');
+})();
+
+// ---------- Comparación general: lollipop AUC test ----------
+(function(){
+  const W=1130,H=700,s=lienzo('g-comparacion',W,H),L=330,R=W-90,top=10,rowH=55,min=.90,max=1.0;
+  const x=v=>L+(R-L)*(v-min)/(max-min);
+  ejeX(s,x,top,top+rowH*11,[.90,.92,.94,.96,.98,1.0],t=>t.toFixed(2));
+  E('text',{x:L,y:top+rowH*11+64,fill:'#6F86A8','font-size':18,'font-family':'Consolas,monospace'},s,'AUC-ROC en prueba · el eje inicia en 0.90');
+  MODELOS.forEach((m,i)=>{const [fam,n]=m,v=m[8],y=top+rowH*i+rowH/2,d=.1+i*.08;
+    if(n===ELEGIDO)E('rect',{x:0,y:y-rowH/2+4,width:W,height:rowH-8,rx:6,fill:'rgba(92,225,230,.09)',stroke:'rgba(92,225,230,.35)'},s);
+    E('circle',{cx:14,cy:y,r:7,fill:FAM[fam]},s);
+    E('text',{x:30,y:y+7,fill:n===ELEGIDO?'#E6F1FF':'#A9BCD9','font-size':22,'font-weight':n===ELEGIDO?600:400},s,n);
+    E('line',{x1:x(min),x2:x(v),y1:y,y2:y,stroke:FAM[fam],'stroke-width':3,'stroke-linecap':'round',class:'crece-x an',style:`transition-delay:${d}s`},s);
+    const c=E('circle',{cx:x(v),cy:y,r:11,fill:FAM[fam],stroke:'#0D1D38','stroke-width':2,class:'pop an',style:`transition-delay:${d+.9}s`},s);
+    E('text',{x:x(v)+20,y:y+7,class:'val pop an',style:`transition-delay:${d+1}s`},s,f3(v));
+    const hit=E('rect',{x:0,y:y-rowH/2,width:W,height:rowH,fill:'transparent'},s);
+    conTip(hit,`<span style="color:${FAM[fam]}">●</span> ${n}<br>AUC train ${f3(m[2])} · val ${f3(m[3])} · <b>test ${f3(v)}</b><br>Acc ${f3(m[4])} · F1 ${f3(m[7])}`);
+  });
+  [3,4,10].forEach(k=>E('line',{x1:0,x2:W,y1:top+rowH*k,y2:top+rowH*k,stroke:'rgba(92,225,230,.25)','stroke-dasharray':'3 6'},s));
+})();
+
+// ---------- ROC (x log) ----------
+(function(){
+  const W=1020,H=720,s=lienzo('g-roc',W,H),L=90,R=W-30,T=20,B=H-80;
+  const lx=v=>L+(R-L)*(Math.log10(Math.max(v,1e-3))+3)/3, ly=v=>B-(B-T)*v;
+  const ej=E('g',{class:'ejes'},s);
+  [1e-3,1e-2,1e-1,1].forEach(t=>{E('line',{x1:lx(t),x2:lx(t),y1:T,y2:B},ej);E('text',{x:lx(t),y:B+32,'text-anchor':'middle'},ej,t===1?'1':t.toString())});
+  [0,.2,.4,.6,.8,1].forEach(t=>{E('line',{x1:L,x2:R,y1:ly(t),y2:ly(t)},ej);E('text',{x:L-14,y:ly(t)+6,'text-anchor':'end'},ej,t.toFixed(1))});
+  E('text',{x:(L+R)/2,y:H-10,'text-anchor':'middle',fill:'#A9BCD9','font-size':21},s,'Tasa de falsos positivos (escala log)');
+  E('text',{x:22,y:(T+B)/2,'text-anchor':'middle',fill:'#A9BCD9','font-size':21,transform:`rotate(-90 22 ${(T+B)/2})`},s,'Tasa de verdaderos positivos');
+  const series=[['svm_rbf','SVM-RBF','base'],['resnet50','ResNet-50','cnn'],['clip_vitl14_logistica','CLIP ViT-L/14 + LR','vitA'],['vit_small_ft','ViT-Small (fine-tuning)','vitB']];
+  const ley=document.getElementById('ley-roc');
+  series.forEach(([k,n,fam],i)=>{const pts=ROC[k].pts.filter(p=>p[0]>=1e-3||p[0]===0);
+    const d=pts.map((p,j)=>`${j?'L':'M'}${lx(p[0]===0?1e-3:p[0]).toFixed(1)},${ly(p[1]).toFixed(1)}`).join(' ');
+    const p=E('path',{d,fill:'none',stroke:FAM[fam],'stroke-width':3,'stroke-linejoin':'round',pathLength:1,class:'traza an',style:`transition-delay:${.2+.35*i}s`},s);
+    conTip(p,`<span style="color:${FAM[fam]}">●</span> ${n} · AUC ${f3(ROC[k].auc)}`);
+    ley.insertAdjacentHTML('beforeend',`<div style="display:flex;align-items:center;gap:14px;margin:10px 0;font-size:24px;color:#E6F1FF"><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="${FAM[fam]}" stroke-width="4" stroke-linecap="round"/></svg><span style="flex:1">${n}</span><span class="mono" style="color:#E6F1FF">${f3(ROC[k].auc)}</span></div>`)});
+})();
+
+// ---------- Dumbbell genérico ----------
+function dumbbell(id,filas,{min,max,ticks,etq,izq=320,W=1100,rowH=74,alto=null}){
+  const H=alto||filas.length*rowH+90,s=lienzo(id,W,H),L=izq,R=W-120,T=10;
+  const x=v=>L+(R-L)*(v-min)/(max-min);
+  ejeX(s,x,T,T+rowH*filas.length,ticks,t=>t.toFixed(2));
+  E('text',{x:L,y:T+rowH*filas.length+62,fill:'#6F86A8','font-size':18,'font-family':'Consolas,monospace'},s,etq);
+  filas.forEach((f,i)=>{const y=T+rowH*i+rowH/2,c=FAM[f.fam],d=.15+i*.12;
+    if(f.sep)E('line',{x1:0,x2:W,y1:T+rowH*i,y2:T+rowH*i,stroke:'rgba(92,225,230,.22)','stroke-dasharray':'3 6'},s);
+    if(f.resalta)E('rect',{x:0,y:y-rowH/2+5,width:W,height:rowH-10,rx:6,fill:'rgba(92,225,230,.09)',stroke:'rgba(92,225,230,.35)'},s);
+    E('circle',{cx:14,cy:y,r:7,fill:c},s);
+    E('text',{x:30,y:y+7,fill:f.resalta?'#E6F1FF':'#A9BCD9','font-size':22},s,f.n);
+    const a=x(f.a),b=x(f.b),lo=Math.min(a,b),hi=Math.max(a,b);
+    E('line',{x1:lo,x2:hi,y1:y,y2:y,stroke:c,'stroke-width':4,'stroke-opacity':.55,'stroke-linecap':'round',class:'crece-x der an',style:`transition-delay:${d+.3}s;transition-duration:1.2s`},s);
+    E('circle',{cx:a,cy:y,r:10,fill:'#0D1D38',stroke:c,'stroke-width':3},s);
+    const m=E('circle',{cx:a,cy:y,r:11,fill:c,stroke:'#0D1D38','stroke-width':2,class:'desliza an',style:`transform:translateX(${b-a}px);transition-delay:${d+.3}s`},s);
+    E('text',{x:hi+20,y:y+7,class:'val pop an',fill:'#E6F1FF',style:`transition-delay:${d+1.4}s`},s,f.lab||('−'+(f.a-f.b).toFixed(3)));
+    const hit=E('rect',{x:0,y:y-rowH/2,width:W,height:rowH,fill:'transparent'},s);
+    conTip(hit,f.tip);
+  });
+}
+// ---------- Resoluciones no vistas ----------
+(function(){
+  const ids=['SVM-RBF','XGBoost','ResNet-50','ViT-Small (fine-tuning)','CLIP ViT-B/16 + LR','CLIP ViT-L/14 + MLP','CLIP ViT-L/14 + LR'];
+  const filas=ids.map(n=>{const m=MODELOS.find(r=>r[1]===n);return {n,fam:m[0],a:m[8],b:m[9],resalta:n===ELEGIDO,
+    tip:`${n}<br>prueba ${f3(m[8])} → prueba_extra <b>${f3(m[9])}</b><br>caída ${(m[8]-m[9]).toFixed(3)}`}});
+  dumbbell('g-extra',filas,{min:.78,max:1.0,ticks:[.80,.85,.90,.95,1.0],etq:'AUC-ROC · el eje inicia en 0.78 · etiqueta = caída'});
+})();
+// ---------- Dejar un generador fuera ----------
+(function(){
+  const d=[['SD',.918,.832,.993,.986],['DALL·E 3',.968,.948,1.000,1.000],['Imagen',.956,.858,.990,.981],['GLIDE',.993,.899,.999,.944],['Promedio',.959,.884,.996,.978]];
+  const filas=[];d.forEach(([g,s4,s3,c4,c3],i)=>{
+    filas.push({n:g==='Promedio'?'Promedio · SVM':`Sin ${g} · SVM`,fam:'base',a:s4,b:s3,sep:i>0,tip:`SVM-RBF · sin ${g}<br>con los cuatro ${f3(s4)} → <b>${f3(s3)}</b>`});
+    filas.push({n:g==='Promedio'?'Promedio · CLIP LR':`Sin ${g} · CLIP LR`,fam:'vitA',a:c4,b:c3,tip:`CLIP ViT-L/14 + LR · sin ${g}<br>con los cuatro ${f3(c4)} → <b>${f3(c3)}</b>`,lab:c4-c3<.0005?'±0.000':null});
+  });
+  dumbbell('g-logo',filas,{min:.80,max:1.0,ticks:[.80,.85,.90,.95,1.0],rowH:62,etq:'AUC-ROC en el generador excluido · el eje inicia en 0.80'});
+})();
+
+// ---------- Robustez: líneas ----------
+(function(){
+  const cats=['Original','JPEG 75','Reescalado','Desenfoque'];
+  const d=[['SVM-RBF','base',[.9449,.9342,.9335,.7171]],['ResNet-50','cnn',[.9951,.9917,.9920,.8635]],
+           ['CLIP ViT-L/14 + LR','vitA',[.9948,.9845,.9895,.9406]],['ViT-Small (ft)','vitB',[.9977,.9956,.9963,.9566]]];
+  const W=1060,H=700,s=lienzo('g-robustez',W,H),L=80,R=W-300,T=20,B=H-80,min=.70,max=1.0;
+  const x=i=>L+(R-L)*i/3,y=v=>B-(B-T)*(v-min)/(max-min);
+  const ej=E('g',{class:'ejes'},s);
+  [.70,.75,.80,.85,.90,.95,1.0].forEach(t=>{E('line',{x1:L,x2:R,y1:y(t),y2:y(t)},ej);E('text',{x:L-14,y:y(t)+6,'text-anchor':'end'},ej,t.toFixed(2))});
+  cats.forEach((c,i)=>E('text',{x:x(i),y:B+36,'text-anchor':'middle',fill:i===3?'#FF6B8B':'#A9BCD9','font-size':22},s,c));
+  E('text',{x:L,y:H-6,fill:'#6F86A8','font-size':18,'font-family':'Consolas,monospace'},s,'AUC-ROC en prueba con cada perturbación · el eje inicia en 0.70');
+  d.forEach(([n,fam,v],k)=>{const c=FAM[fam],dl=.2+.3*k;
+    E('path',{d:v.map((a,i)=>`${i?'L':'M'}${x(i)},${y(a)}`).join(' '),fill:'none',stroke:c,'stroke-width':3,pathLength:1,class:'traza an',style:`transition-delay:${dl}s`},s);
+    v.forEach((a,i)=>{const p=E('circle',{cx:x(i),cy:y(a),r:8,fill:c,stroke:'#0D1D38','stroke-width':2,class:'pop an',style:`transition-delay:${dl+.45*i}s`},s);
+      const h=E('circle',{cx:x(i),cy:y(a),r:20,fill:'transparent'},s);conTip(h,`${n} · ${cats[i]}<br>AUC <b>${f3(a)}</b>`)});
+    E('text',{x:x(3)+20,y:y(v[3])+7,class:'pop an',fill:'#E6F1FF','font-size':21,style:`transition-delay:${dl+1.6}s`},s,`${n} ${f3(v[3])}`);
+  });
+})();
+
+// ---------- Sesgo de la clase real: barras horizontales agrupadas ----------
+(function(){
+  const d=[['SVM-RBF','base',12.9,57.1],['ResNet-50','cnn',6.0,71.4],['ViT-Small (fine-tuning)','vitB',4.3,85.7],['CLIP ViT-L/14 + LR','vitA',4.2,14.3],['CLIP ViT-L/14 + MLP','vitA',3.1,14.3]];
+  const W=1180,H=700,s=lienzo('g-sesgo',W,H),L=330,R=W-90,T=10,rowH=124,bh=34;
+  const x=v=>L+(R-L)*v/100;
+  ejeX(s,x,T,T+rowH*5,[0,25,50,75,100],t=>t+' %');
+  d.forEach(([n,fam,a,b],i)=>{const y=T+rowH*i+22,dl=.15+i*.15;
+    E('circle',{cx:14,cy:y+bh+2,r:7,fill:FAM[fam]},s);
+    E('text',{x:30,y:y+bh+9,fill:'#A9BCD9','font-size':22},s,n);
+    [[a,'#8FA3C7','reescaladas a 512',1654],[b,'#E8577A','resolución original',7]].forEach(([v,c,lab,nn],j)=>{const yy=y+j*(bh+4);
+      const r=E('path',{d:`M${L},${yy} H${x(v)-4} q4,0 4,4 V${yy+bh-4} q0,4 -4,4 H${L} Z`,fill:c,class:'crece-x an',style:`transition-delay:${dl+j*.15}s`},s);
+      conTip(r,`${n}<br>reales ${lab} (n = ${nn.toLocaleString('en-US')})<br>clasificadas como fake: <b>${v.toFixed(1)} %</b>`);
+      E('text',{x:x(v)+12,y:yy+bh-8,class:'val pop an',style:`transition-delay:${dl+j*.15+1}s`},s,v.toFixed(1)+' %')});
+  });
+})();
+
+// ---------- Importancia por familia (respaldo) ----------
+(function(){
+  const d=[['Residuo de ruido',.158],['Espectro de Fourier',.063],['LBP',.039],['Color',.016]];
+  const W=720,H=330,s=lienzo('g-importancia',W,H),L=250,R=W-90,rowH=70;
+  d.forEach(([n,v],i)=>{const y=10+i*rowH,w=(R-L)*v/.16;
+    E('text',{x:0,y:y+33,fill:'#A9BCD9','font-size':22},s,n);
+    const r=E('path',{d:`M${L},${y+10} H${L+w-4} q4,0 4,4 V${y+40} q0,4 -4,4 H${L} Z`,fill:'#D9893B',class:'crece-x an',style:`transition-delay:${.1*i}s`},s);
+    conTip(r,`${n}: caída de AUC ${v.toFixed(3)}`);
+    E('text',{x:L+w+12,y:y+35,class:'val'},s,v.toFixed(3))});
+})();
+
+// ---------- Tabla completa (respaldo) ----------
+(function(){
+  const tb=document.getElementById('t-completa');let prev='';
+  MODELOS.forEach(m=>{const tr=document.createElement('tr');
+    const fam=m[0]!==prev?`<span class="tag-fam" style="background:${FAM[m[0]]}"></span>${FAM_NOMBRE[m[0]]}`:'';prev=m[0];
+    tr.innerHTML=`<td>${fam}</td><td style="color:${m[1]===ELEGIDO?'#E6F1FF':''};font-weight:${m[1]===ELEGIDO?600:400}">${m[1]}</td>`+m.slice(2,9).map(v=>`<td class="n">${v.toFixed(4)}</td>`).join('');
+    tb.appendChild(tr)});
+})();
+
+// ===================== Navegación =====================
+if(location.search.includes('estatico'))document.body.classList.add('estatico');
+const esc=document.getElementById('escenario');
+const slides=[...document.querySelectorAll('.slide')];
+let idx=0,paso=0,t0=null;
+function ajustar(){const s=Math.min(innerWidth/1920,innerHeight/1080);esc.style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',ajustar);ajustar();
+
+const GLIFOS='!<>-_\\/[]{}=+*^?#01ABCDEF';
+function decodificar(el){const fin=el.dataset.orig||(el.dataset.orig=el.textContent);let k=0;const n=fin.length;
+  clearInterval(el._t);el._t=setInterval(()=>{k+=Math.max(1,n/18);el.textContent=fin.split('').map((c,i)=>i<k||c===' '?c:GLIFOS[Math.random()*GLIFOS.length|0]).join('');
+    if(k>=n){clearInterval(el._t);el.textContent=fin}},30)}
+function contar(el){if(document.body.classList.contains('estatico'))return;const fin=parseFloat(el.dataset.cuenta),dec=+(el.dataset.dec||0),sep=el.dataset.sep;const t1=performance.now(),dur=1300;
+  const fmt=v=>sep?Math.round(v).toLocaleString('en-US'):v.toFixed(dec);
+  (function f(t){const p=Math.min(1,(t-t1)/dur),e=1-Math.pow(1-p,3);el.textContent=fmt(fin*e);if(p<1)requestAnimationFrame(f)})(t1)}
+function frags(s){return [...s.querySelectorAll('.frag')]}
+function maxPaso(s){return frags(s).reduce((m,f)=>Math.max(m,+f.dataset.paso||1),0)}
+function pintarPasos(s){frags(s).forEach(f=>f.classList.toggle('visible',(+f.dataset.paso||1)<=paso))}
+
+function mostrar(i,alFinal){
+  slides[idx].classList.remove('activa','play');
+  idx=Math.max(0,Math.min(slides.length-1,i));const s=slides[idx];
+  paso=alFinal?maxPaso(s):0;pintarPasos(s);
+  s.classList.add('activa');
+  s.querySelectorAll('.pl').forEach(p=>p.style.background='');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{s.classList.add('play');
+    s.querySelectorAll('.decode').forEach(decodificar);
+    s.querySelectorAll('[data-cuenta]').forEach(contar);
+    s.querySelectorAll('.pl').forEach(p=>p.style.background=p.dataset.col);
+    s.querySelectorAll('.entra-glitch').forEach(e=>{e.style.animation='none';e.offsetWidth;e.style.animation=''});
+  }));
+  document.getElementById('pie-sec').textContent=s.dataset.sec||'';
+  document.getElementById('pie-num').textContent=String(idx+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+  document.getElementById('barra').style.width=(100*(idx+1)/slides.length)+'%';
+  const n=s.querySelector('.notas');document.getElementById('notas-txt').innerHTML=n?n.innerHTML:'<i>Sin notas.</i>';
+  history.replaceState(null,'','#'+(idx+1));
+}
+function siguiente(){if(t0===null)t0=Date.now();const s=slides[idx];if(paso<maxPaso(s)){paso++;pintarPasos(s)}else if(idx<slides.length-1)mostrar(idx+1)}
+function anterior(){const s=slides[idx];if(paso>0){paso--;pintarPasos(s)}else if(idx>0)mostrar(idx-1,true)}
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();siguiente()}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();anterior()}
+  else if(e.key==='Home')mostrar(0);else if(e.key==='End')mostrar(slides.length-1);
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  else if(e.key==='n'||e.key==='N')document.getElementById('notas').classList.toggle('ver');
+  else if(e.key==='t'||e.key==='T'){t0=Date.now()}
+});
+addEventListener('click',e=>{if(e.target.closest('a,button,#notas'))return;(e.clientX<innerWidth/3?anterior:siguiente)()});
+setInterval(()=>{const r=document.getElementById('reloj');if(t0===null)return;const s=Math.floor((Date.now()-t0)/1000);
+  r.textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');r.style.color=s>=600?'#FF6B8B':s>=540?'#D9893B':''},500);
+addEventListener('beforeprint',()=>slides.forEach(s=>s.classList.add('play')));
+const ini=parseInt(location.hash.slice(1));mostrar(isNaN(ini)?0:ini-1);
+if(location.search.includes('estatico')){paso=maxPaso(slides[idx]);pintarPasos(slides[idx])}
+</script>
+</body>
+</html>
