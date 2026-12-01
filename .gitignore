@@ -1,6 +1,5 @@
 # Guía de trabajo local (no se sube al repositorio)
 CLAUDE.md
-CLAUDE.md.pdf
 
 # Datos (el dataset pesa ~1.6 GB y no debe subirse a GitHub)
 data/raw/*

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>¿REAL o FAKE? · Detección de imágenes generadas por IA</title>
+<title>¿REAL o FAKE? · Clasificación de imágenes reales y generadas por IA</title>
 <style>
 :root{
   --bg0:#060D1C; --bg1:#0D1D38; --bg2:#13284B;
@@ -155,15 +155,15 @@ table.t td.n{text-align:right;font-family:var(--f-mono);color:var(--ink)}
 table.t tr.tot td{color:var(--ink);font-weight:600;border-bottom:none}
 
 /* ===== Recorte ===== */
-.recorte{position:relative;width:620px;height:620px;flex:none;overflow:hidden;border-radius:8px}
-.recorte img{width:620px;height:620px;border-radius:8px;display:block}
+.recorte{position:relative;width:520px;height:520px;flex:none;overflow:hidden;border-radius:8px}
+.recorte img{width:520px;height:520px;border-radius:8px;display:block}
 .recorte .franja{position:absolute;left:0;right:0;bottom:0;height:10%;background:repeating-linear-gradient(45deg,rgba(255,107,139,.55) 0 10px,rgba(255,107,139,.2) 10px 20px);
   border-top:3px solid var(--fake);transition:opacity .6s .3s}
-.recorte .caja{position:absolute;left:calc(50% - 136px);top:calc(45% - 136px);width:272px;height:272px;border:3px solid var(--cyan);
+.recorte .caja{position:absolute;left:calc(50% - 114px);top:calc(45% - 114px);width:228px;height:228px;border:3px solid var(--cyan);
   box-shadow:0 0 0 2000px rgba(6,13,28,.55);transition:opacity .6s 1.2s}
 .slide:not(.play) .recorte .franja,.slide:not(.play) .recorte .caja{opacity:0}
-.zoom{width:500px;height:500px;border-radius:8px;border:2px solid var(--cyan);overflow:hidden;position:relative;transition:opacity .7s 2.2s,transform .7s 2.2s}
-.zoom img{position:absolute;width:1143px;height:1143px;left:-321px;top:-264px}
+.zoom{width:420px;height:420px;border-radius:8px;border:2px solid var(--cyan);overflow:hidden;position:relative;transition:opacity .7s 2.2s,transform .7s 2.2s}
+.zoom img{position:absolute;width:960px;height:960px;left:-270px;top:-222px}
 .slide:not(.play) .zoom{opacity:0;transform:scale(.6)}
 
 /* ===== Matemáticas ===== */
@@ -216,7 +216,7 @@ table.t tr.tot td{color:var(--ink);font-weight:600;border-bottom:none}
   <div class="portada-txt">
     <div class="kicker decode">Proyecto final · Aprendizaje Automático</div>
     <h1><span class="glitch" data-texto="¿REAL o">¿REAL o</span><br><span class="glitch fake" data-texto="FAKE?">FAKE?</span></h1>
-    <div class="sub">Detección de imágenes generadas por IA con características hechas a mano, CNN y Vision Transformers sobre <b class="cy">DeepGuardDB</b></div>
+    <div class="sub">Clasificación de imágenes reales y generadas por inteligencia artificial en el conjunto <b class="cy">DeepGuardDB</b></div>
     <div class="autores"><b>Ángel J. Zamora · Ángel N. Pérez</b><br>
       Licenciatura en Ciencia de Datos · IIMAS, UNAM<br>
       Dra. Grissel Rodríguez Roldán · Noviembre 2026</div>
@@ -237,12 +237,12 @@ table.t tr.tot td{color:var(--ink);font-weight:600;border-bottom:none}
     </g>
     <text x="380" y="740" text-anchor="middle" fill="#6F86A8" font-family="Consolas,monospace" font-size="18" letter-spacing="4">P(fake | x) = ?</text>
   </svg>
-  <aside class="notas">Presentación de los integrantes. Pregunta guía: ¿se puede distinguir automáticamente una foto real de una generada por IA, y qué tan bien generaliza el detector?</aside>
+  <aside class="notas">Presentarse y plantear la pregunta del proyecto, que es si un modelo puede distinguir una foto real de una generada por IA y qué tan bien lo hace con imágenes distintas a las de entrenamiento.</aside>
 </section>
 
 <!-- ================= 2. GANCHO ================= -->
 <section class="slide" data-sec="01 // CONTEXTO">
-  <div class="kicker decode">Una prueba rápida</div>
+  <div class="kicker decode">Para empezar</div>
   <h2>¿Cuál de las dos fue <em class="fake">generada por IA</em>?</h2>
   <div class="duelo">
     <div class="foto"><div class="letra">A</div><img src="__IMG_FAKE__" alt="Imagen A">
@@ -251,14 +251,14 @@ table.t tr.tot td{color:var(--ink);font-weight:600;border-bottom:none}
       <div class="sello frag cy" data-paso="1">REAL<small>Flickr30k · 4900546628.jpg</small></div></div>
   </div>
   <div class="prompt frag" data-paso="1"><span class="cy">prompt&gt;</span> "Two men are on stage giving some sort of presentation." <span class="cursor"></span><br>
-    <span class="nota">La falsa nació del pie de foto de la real: mismo contenido, distinto origen.</span></div>
-  <aside class="notas">Dejar que el grupo vote (A o B). Avanzar para revelar. Remarcar: en DeepGuardDB cada falsa se generó a partir del pie de foto de una real, así que el modelo no puede usar el tema de la escena.</aside>
+    <span class="nota">La imagen falsa se generó a partir del pie de foto de la real, por eso las dos muestran la misma escena.</span></div>
+  <aside class="notas">Preguntar al grupo cuál creen que es la falsa y luego avanzar para revelarla. Remarcar que en DeepGuardDB cada falsa se generó con el pie de foto de una real, entonces el modelo no puede guiarse por el tema de la escena.</aside>
 </section>
 
 <!-- ================= 3. PROBLEMA Y DATOS ================= -->
 <section class="slide" data-sec="01 // CONTEXTO Y DATOS">
-  <div class="kicker decode">Problema y conjunto de datos</div>
-  <h2>Clasificación binaria sobre <em>DeepGuardDB</em></h2>
+  <div class="kicker decode">El problema</div>
+  <h2>El conjunto de datos <em>DeepGuardDB</em></h2>
   <div class="fila">
     <div class="col" style="flex:1.05">
       <div class="contadores">
@@ -267,69 +267,69 @@ table.t tr.tot td{color:var(--ink);font-weight:600;border-bottom:none}
         <div class="cont"><div class="num" data-cuenta="4">4</div><div class="lab">generadores</div></div>
       </div>
       <ul class="lista">
-        <li class="aparece an" style="transition-delay:.3s"><b>y ∈ {0, 1}</b>: real = 0 · fake = 1. Reales de MS COCO y Flickr30k.</li>
-        <li class="aparece an" style="transition-delay:.5s">Cada falsa se generó a partir del <b>pie de foto</b> de su real: el contenido no delata la clase.</li>
-        <li class="aparece an" style="transition-delay:.7s">Métrica principal: <b>AUC-ROC</b>, independiente del umbral. También Accuracy, Precision, Recall y F1 macro (umbral 0.5).</li>
+        <li class="aparece an" style="transition-delay:.3s">Las fotos reales vienen de MS COCO y Flickr30k y se etiquetan con 0, mientras que las falsas se etiquetan con 1.</li>
+        <li class="aparece an" style="transition-delay:.5s">Cada falsa se generó con el <b>pie de foto</b> de su real, así que el contenido de la escena no revela la clase.</li>
+        <li class="aparece an" style="transition-delay:.7s">La métrica principal es el <b>AUC-ROC</b> porque no depende del umbral. También se reportan Accuracy, Precision, Recall y F1 macro con umbral de 0.5.</li>
       </ul>
     </div>
     <div class="col panel" style="flex:.95">
       <h3>Parejas por generador</h3>
       <div id="g-generadores"></div>
-      <div class="nota">Clases balanceadas dentro de cada generador; generadores desbalanceados entre sí.</div>
+      <div class="nota">Las clases están balanceadas dentro de cada generador, pero los generadores no tienen el mismo tamaño.</div>
     </div>
   </div>
-  <aside class="notas">Tarea: clasificación binaria supervisada. 4 generadores de texto a imagen (2021–2023). El AUC no depende del umbral, por eso se usa para elegir y comparar modelos.</aside>
+  <aside class="notas">Es una clasificación binaria supervisada con cuatro generadores de texto a imagen publicados entre 2021 y 2023. Se usa el AUC para comparar modelos ya que no depende del umbral.</aside>
 </section>
 
 <!-- ================= 4. TRAMPAS ================= -->
 <section class="slide" data-sec="02 // PREPROCESAMIENTO">
-  <div class="kicker decode">Hallazgos del análisis exploratorio</div>
-  <h2>Pistas fáciles que un modelo <em>no</em> debía aprender</h2>
+  <div class="kicker decode">Análisis exploratorio</div>
+  <h2>Problemas que encontramos en los <em>datos</em></h2>
   <div class="trampas">
     <div class="panel trampa aparece an" style="transition-delay:.1s">
       <h3><svg class="ic" viewBox="0 0 46 46" fill="none" stroke="#FF6B8B" stroke-width="2.5"><rect x="4" y="8" width="38" height="30" rx="3"/><path d="M10 31h26"/><path d="M28 26l6 0"/></svg>Marca de agua</h3>
-      <p><b>1,175</b> falsas de Stable Diffusion traen «stablediffusionweb.com» en la esquina inferior derecha.</p>
-      <div class="sol">→ recorte del 10 % inferior en todas las imágenes</div>
+      <p><b>1,175</b> falsas de Stable Diffusion traen el texto «stablediffusionweb.com» en la esquina inferior derecha.</p>
+      <div class="sol">Se recorta el 10 % inferior de todas las imágenes</div>
     </div>
     <div class="panel trampa aparece an" style="transition-delay:.3s">
       <h3><svg class="ic" viewBox="0 0 46 46" fill="none" stroke="#FF6B8B" stroke-width="2.5"><path d="M10 4h18l10 10v28H10z"/><path d="M28 4v10h10"/><path d="M16 26h16M16 32h10"/></svg>Formato y extensión</h3>
-      <p>Todas las reales son JPEG; <b>378</b> falsas son PNG o WEBP y el 75.3 % de las de DALL·E 3 tienen una extensión que no corresponde.</p>
-      <div class="sol">→ apertura con Pillow y conversión a RGB; el formato nunca es variable</div>
+      <p>Todas las reales son JPEG, en cambio <b>378</b> falsas son PNG o WEBP y el 75.3 % de las de DALL·E 3 tiene una extensión que no corresponde.</p>
+      <div class="sol">Se abren con Pillow, se pasan a RGB y el formato nunca se usa como variable</div>
     </div>
     <div class="panel trampa aparece an" style="transition-delay:.5s">
       <h3><svg class="ic" viewBox="0 0 46 46" fill="none" stroke="#FF6B8B" stroke-width="2.5"><rect x="4" y="4" width="38" height="38" rx="2"/><rect x="4" y="22" width="20" height="20"/></svg>Resolución</h3>
-      <p>Reales casi todas de 512×512; <b>775</b> falsas de DALL·E 3 de 1024² y <b>175</b> de Imagen de 1536² sin equivalente real.</p>
-      <div class="sol">→ se apartan como conjunto prueba_extra, sin reescalar</div>
+      <p>Casi todas las reales miden 512×512, pero hay <b>775</b> falsas de DALL·E 3 de 1024×1024 y <b>175</b> de Imagen de 1536×1536 sin equivalente real.</p>
+      <div class="sol">Se apartan en un conjunto de prueba extra sin reescalarlas</div>
     </div>
     <div class="panel trampa aparece an" style="transition-delay:.7s">
       <h3><svg class="ic" viewBox="0 0 46 46" fill="none" stroke="#FF6B8B" stroke-width="2.5"><rect x="6" y="6" width="22" height="22" rx="2"/><rect x="18" y="18" width="22" height="22" rx="2"/></svg>Calidad y duplicados</h3>
-      <p><b>13</b> falsas totalmente negras, duplicados exactos y <b>93</b> reales compartidas entre generadores.</p>
-      <div class="sol">→ exclusión por pareja completa y partición por grupos</div>
+      <p>Hay <b>13</b> falsas totalmente negras, algunos duplicados exactos y <b>93</b> reales que aparecen en más de un generador.</p>
+      <div class="sol">Se excluye la pareja completa y se parte por grupos</div>
     </div>
   </div>
-  <aside class="notas">Cada hallazgo es un atajo potencial: si no se neutraliza, el modelo aprende la marca de agua, el formato o el tamaño en vez de la huella del generador.</aside>
+  <aside class="notas">Cada hallazgo es un posible atajo. Si no se corrige, el modelo aprende la marca de agua, el formato o el tamaño en lugar de la huella que deja el generador.</aside>
 </section>
 
 <!-- ================= 5. LIMPIEZA Y PARTICIÓN ================= -->
 <section class="slide" data-sec="02 // PREPROCESAMIENTO">
-  <div class="kicker decode">Limpieza y partición</div>
-  <h2>Partición por grupos: <em>la pareja nunca se separa</em></h2>
+  <div class="kicker decode">Preprocesamiento</div>
+  <h2>Limpieza y partición de los <em>datos</em></h2>
   <div class="fila">
     <div class="col panel" style="flex:.85">
       <h3>Parejas excluidas</h3>
       <table class="t">
         <tr><th>Motivo</th><th style="text-align:right">Parejas</th></tr>
-        <tr><td>Falsa de 1024 o 1536 px (→ prueba_extra)</td><td class="n">895</td></tr>
+        <tr><td>Falsa de 1024 o 1536 px (prueba extra)</td><td class="n">895</td></tr>
         <tr><td>Real duplicada</td><td class="n">56</td></tr>
         <tr><td>Falsa totalmente negra</td><td class="n">13</td></tr>
         <tr><td>Falsa duplicada</td><td class="n">5</td></tr>
         <tr><td>Falsa de 64×64</td><td class="n">1</td></tr>
         <tr class="tot"><td>Total</td><td class="n">970</td></tr>
       </table>
-      <p class="nota" style="margin-top:16px">Se excluye siempre la pareja completa, para que cada real conserve su falsa.</p>
+      <p class="nota" style="margin-top:16px">Siempre se excluye la pareja completa para que cada real conserve su falsa.</p>
     </div>
     <div class="col" style="flex:1.15">
-      <p style="margin-bottom:12px"><b>Grupo</b> = foto real de origen. <span class="mono cy">StratifiedGroupKFold</span>, 20 pliegues estratificados por generador × clase:</p>
+      <p style="margin-bottom:12px">Cada <b>grupo</b> es una foto real de origen. Se usa <span class="mono cy">StratifiedGroupKFold</span> con 20 pliegues estratificados por generador y clase.</p>
       <div class="pliegues" id="pliegues"></div>
       <div class="leyenda" style="margin-bottom:28px">
         <span><i style="background:#5CE1E6"></i>Entrenamiento · 14 pliegues</span>
@@ -337,42 +337,42 @@ table.t tr.tot td{color:var(--ink);font-weight:600;border-bottom:none}
         <span><i style="background:#2B607A"></i>Prueba · 3</span>
       </div>
       <div id="g-particion"></div>
-      <p class="nota" style="margin-top:14px">Verificado con aserciones automáticas · huella MD5 de la partición: 79484158318de0d31cd4d71cb066f65e</p>
+      <p class="nota" style="margin-top:14px">Verificada con aserciones automáticas · huella MD5 de la partición 79484158318de0d31cd4d71cb066f65e</p>
     </div>
   </div>
-  <aside class="notas">Si una real queda en entrenamiento y su falsa en prueba, el modelo podría apoyarse en el contenido. Con grupos, la pareja y las fotos compartidas entre generadores caen en el mismo conjunto. Prueba se usa una sola vez.</aside>
+  <aside class="notas">Si una real queda en entrenamiento y su falsa en prueba, el modelo podría apoyarse en el contenido. Con la partición por grupos, la pareja y las fotos compartidas entre generadores caen en el mismo conjunto. El conjunto de prueba se usa una sola vez.</aside>
 </section>
 
 <!-- ================= 6. TRANSFORMACIONES ================= -->
 <section class="slide" data-sec="02 // PREPROCESAMIENTO">
-  <div class="kicker decode">Transformaciones comunes a todos los modelos</div>
-  <h2>Todos los modelos ven <em>la misma imagen</em></h2>
-  <div class="fila" style="align-items:center;gap:56px">
+  <div class="kicker decode">Preprocesamiento</div>
+  <h2>Transformaciones de las <em>imágenes</em></h2>
+  <div class="fila" style="align-items:center;gap:36px">
     <div class="recorte"><img src="__IMG_FAKE__" alt="Imagen original"><div class="franja an"></div><div class="caja an"></div></div>
-    <svg width="70" height="40" viewBox="0 0 70 40"><path d="M0 20h60M48 8l14 12-14 12" fill="none" stroke="#5CE1E6" stroke-width="3"/></svg>
+    <svg width="60" height="40" viewBox="0 0 70 40" style="flex:none"><path d="M0 20h60M48 8l14 12-14 12" fill="none" stroke="#5CE1E6" stroke-width="3"/></svg>
     <div>
       <div class="zoom an"><img src="__IMG_FAKE__" alt="Recorte de 224"></div>
       <div class="nota" style="margin-top:10px;text-align:center">recorte 224 × 224 · resolución nativa</div>
     </div>
-    <div class="col">
-      <ul class="lista">
-        <li class="aparece an" style="transition-delay:.3s"><b class="fake">Recorte del 10 % inferior</b>: elimina la marca de agua de SD.</li>
-        <li class="aparece an" style="transition-delay:1.3s"><b class="cy">Recorte de 224 × 224</b>: aleatorio + volteo horizontal en entrenamiento; central en validación y prueba.</li>
-        <li class="aparece an" style="transition-delay:2.3s"><b>Sin reescalar</b>: preserva las altas frecuencias y no introduce una huella de interpolación.</li>
-        <li class="aparece an" style="transition-delay:2.6s">Normalización con las estadísticas del preentrenamiento (ImageNet o CLIP).</li>
+    <div class="col" style="min-width:420px"><style>.lista-tr li{font-size:25px;margin-bottom:12px}</style>
+      <ul class="lista lista-tr">
+        <li class="aparece an" style="transition-delay:.3s">El <b class="fake">recorte del 10 % inferior</b> elimina la marca de agua de Stable Diffusion.</li>
+        <li class="aparece an" style="transition-delay:1.3s">El <b class="cy">recorte de 224 × 224</b> es aleatorio y con volteo horizontal en entrenamiento, y central en validación y prueba.</li>
+        <li class="aparece an" style="transition-delay:2.3s">Las imágenes <b>no se reescalan</b>, así se conservan las altas frecuencias y no se agrega una huella de interpolación.</li>
+        <li class="aparece an" style="transition-delay:2.6s">Se normaliza con las estadísticas del preentrenamiento de cada red (ImageNet o CLIP).</li>
       </ul>
     </div>
   </div>
-  <aside class="notas">Reescalar sólo las falsas grandes dejaría una huella exclusiva de la clase fake. El recorte central garantiza que el modelo base, la CNN y los ViT evalúan exactamente los mismos píxeles.</aside>
+  <aside class="notas">Reescalar solo las falsas grandes dejaría una huella exclusiva de la clase falsa. El recorte central garantiza que el modelo base, la CNN y los ViT evalúan exactamente los mismos píxeles.</aside>
 </section>
 
 <!-- ================= 7a. MODELO BASE Y CNN ================= -->
 <section class="slide" data-sec="02 // MODELOS">
-  <div class="kicker decode">Fundamentos · familias 1 y 2</div>
-  <h2>Características hechas a mano y <em>CNN</em></h2>
+  <div class="kicker decode">Modelos</div>
+  <h2>Modelo base y red <em>convolucional</em></h2>
   <div class="fila">
     <div class="col panel aparece an" style="transition-delay:.1s">
-      <h3><span class="tag-fam" style="background:var(--base)"></span>Modelo base: 77 características</h3>
+      <h3><span class="tag-fam" style="background:var(--base)"></span>Modelo base con 77 características</h3>
       <div class="mat"><i>x</i> = [ <i>x</i><sub>color</sub> ∈ ℝ<sup>11</sup>, <i>x</i><sub>LBP</sub> ∈ ℝ<sup>30</sup>, <i>x</i><sub>Fourier</sub> ∈ ℝ<sup>32</sup>, <i>x</i><sub>ruido</sub> ∈ ℝ<sup>4</sup> ]</div>
       <div class="bloque-mat"><div class="tt">Textura · LBP uniforme (P = 8, R = 1)</div>
         <div class="mat">LBP(<i>c</i>) = <span class="op">Σ</span><sub><i>p</i>=0</sub><sup>7</sup> <i>s</i>(<i>g<sub>p</sub></i> − <i>g<sub>c</sub></i>) 2<sup><i>p</i></sup>,&nbsp; <i>s</i>(<i>u</i>) = 𝟙[<i>u</i> ≥ 0]</div></div>
@@ -384,26 +384,26 @@ table.t tr.tot td{color:var(--ink);font-weight:600;border-bottom:none}
         <div class="mat" style="font-size:26px">𝓛 = <span class="op">Σ</span><sub><i>i</i></sub> ℓ(<i>y<sub>i</sub></i>, <i>ŷ<sub>i</sub></i>) + <span class="op">Σ</span><sub><i>k</i></sub> (<i>γT<sub>k</sub></i> + ½<i>λ</i>‖<i>w<sub>k</sub></i>‖²) &nbsp;·&nbsp; <i>K</i>(<i>x</i>, <i>x</i>′) = e<sup>−<i>γ</i>‖<i>x</i> − <i>x</i>′‖²</sup></div></div>
     </div>
     <div class="col panel aparece an" style="transition-delay:.5s">
-      <h3><span class="tag-fam" style="background:var(--cnn)"></span>CNN: ResNet-50 con fine-tuning</h3>
+      <h3><span class="tag-fam" style="background:var(--cnn)"></span>ResNet-50 con fine-tuning</h3>
       <div class="bloque-mat"><div class="tt">Convolución</div>
         <div class="mat">(<i>X</i> ⋆ <i>K</i>)<sub><i>i,j</i></sub> = <span class="op">Σ</span><sub><i>m</i></sub><span class="op">Σ</span><sub><i>n</i></sub> <i>X</i><sub><i>i</i>+<i>m</i>, <i>j</i>+<i>n</i></sub> <i>K</i><sub><i>m,n</i></sub></div>
-        <div class="def">Filtros locales con pesos compartidos; el campo receptivo crece con la profundidad.</div></div>
+        <div class="def">Filtros locales con pesos compartidos cuyo campo receptivo crece con la profundidad.</div></div>
       <div class="bloque-mat"><div class="tt">Bloque residual</div>
         <div class="mat"><i>y</i> = 𝓕(<i>x</i>, {<i>W<sub>i</sub></i>}) + <i>x</i></div>
         <div class="def">La conexión identidad preserva el gradiente y permite entrenar 50 capas (≈ 25.6 M parámetros).</div></div>
       <div class="bloque-mat"><div class="tt">Cabeza y pérdida</div>
         <div class="mat"><i>p̂</i> = <i>σ</i>(<i>w</i><sup>⊤</sup><i>h</i> + <i>b</i>), &nbsp;<i>h</i> ∈ ℝ<sup>2048</sup></div>
         <div class="mat" style="font-size:26px">𝓛<sub>BCE</sub> = −<span class="frac"><span>1</span><span><i>N</i></span></span><span class="op">Σ</span> [<i>y</i> log <i>p̂</i> + (1 − <i>y</i>) log(1 − <i>p̂</i>)]</div></div>
-      <div class="def"><b>Entrenamiento:</b> pesos de ImageNet-1k · 1 época sólo la cabeza (η = 10⁻³) · después toda la red con AdamW (η<sub>cabeza</sub> = 10⁻⁴, η<sub>cuerpo</sub> = 10⁻⁵) · dropout 0.2 · lotes de 32 · early stopping sobre AUC de validación (paciencia 3, máx. 10 épocas).</div>
+      <div class="def">Se parte de los pesos de ImageNet-1k y se entrena una época solo la cabeza (η = 10⁻³). Después se ajusta toda la red con AdamW (η<sub>cabeza</sub> = 10⁻⁴, η<sub>cuerpo</sub> = 10⁻⁵), dropout de 0.2, lotes de 32 y early stopping sobre el AUC de validación (paciencia 3, máx. 10 épocas).</div>
     </div>
   </div>
-  <aside class="notas">Modelo base: nosotros diseñamos qué medir. CNN: la red aprende sus propios filtros. Aquí va su analogía.</aside>
+  <aside class="notas">En el modelo base nosotros decidimos qué medir, en la CNN la red aprende sus propios filtros. Analogía del detective con lupa frente al aprendiz que aprende a mirar.</aside>
 </section>
 
 <!-- ================= 7b. ViT ================= -->
 <section class="slide" data-sec="02 // MODELOS">
-  <div class="kicker decode">Fundamentos · familia 3</div>
-  <h2>Vision Transformers: <em>congelados</em> y con <em>fine-tuning</em></h2>
+  <div class="kicker decode">Modelos</div>
+  <h2>Vision <em>Transformers</em></h2>
   <div class="fila">
     <div class="col panel aparece an" style="transition-delay:.1s;flex:1.1">
       <h3>Arquitectura ViT (Dosovitskiy et al., 2021)</h3>
@@ -413,80 +413,80 @@ table.t tr.tot td{color:var(--ink);font-weight:600;border-bottom:none}
         <div class="mat"><i>z</i><sub>0</sub> = [<i>x</i><sub>cls</sub>; <i>x<sub>p</sub></i><sup>1</sup><i>E</i>; … ; <i>x<sub>p</sub></i><sup><i>N</i></sup><i>E</i>] + <i>E</i><sub>pos</sub></div></div>
       <div class="bloque-mat"><div class="tt">Autoatención</div>
         <div class="mat">Attn(<i>Q</i>, <i>K</i>, <i>V</i>) = softmax<span style="font-size:1.3em">(</span><span class="frac"><span><i>QK</i><sup>⊤</sup></span><span>√<i>d<sub>k</sub></i></span></span><span style="font-size:1.3em">)</span><i>V</i></div>
-        <div class="def"><i>Q</i> = <i>zW<sub>Q</sub></i>, <i>K</i> = <i>zW<sub>K</sub></i>, <i>V</i> = <i>zW<sub>V</sub></i>: cada parche pondera a todos los demás desde la primera capa.</div></div>
+        <div class="def">Con <i>Q</i> = <i>zW<sub>Q</sub></i>, <i>K</i> = <i>zW<sub>K</sub></i> y <i>V</i> = <i>zW<sub>V</sub></i>, cada parche pondera a todos los demás desde la primera capa.</div></div>
       <div class="bloque-mat"><div class="tt">Bloque del encoder (ℓ = 1…L)</div>
         <div class="mat"><i>z</i>′<sub>ℓ</sub> = MSA(LN(<i>z</i><sub>ℓ−1</sub>)) + <i>z</i><sub>ℓ−1</sub>, &nbsp;<i>z</i><sub>ℓ</sub> = MLP(LN(<i>z</i>′<sub>ℓ</sub>)) + <i>z</i>′<sub>ℓ</sub></div></div>
     </div>
     <div class="col" style="flex:.9;display:flex;flex-direction:column;gap:24px">
       <div class="panel aparece an" style="transition-delay:.5s">
-        <h3><span class="tag-fam" style="background:var(--vitA)"></span>Nivel A: extractor congelado</h3>
-        <div class="mat"><i>h</i> = <i>f<sub>θ</sub></i>(<i>x</i>) ∈ ℝ<sup><i>d</i></sup>, θ fijo; &nbsp;<i>p̂</i> = <i>σ</i>(<i>w</i><sup>⊤</sup><i>h</i> + <i>b</i>) o MLP</div>
-        <div class="def"><b>DINOv2 ViT-S/14</b> (<i>d</i> = 384, autodestilación sin etiquetas, 142 M imágenes) · <b>CLIP ViT-B/16</b> (<i>d</i> = 512) y <b>ViT-L/14</b> (<i>d</i> = 768), preentrenamiento contrastivo con 400 M pares imagen–texto:</div>
+        <h3><span class="tag-fam" style="background:var(--vitA)"></span>Nivel A con extractor congelado</h3>
+        <div class="mat"><i>h</i> = <i>f<sub>θ</sub></i>(<i>x</i>) ∈ ℝ<sup><i>d</i></sup>, θ fijo, &nbsp;<i>p̂</i> = <i>σ</i>(<i>w</i><sup>⊤</sup><i>h</i> + <i>b</i>) o MLP</div>
+        <div class="def"><b>DINOv2 ViT-S/14</b> (<i>d</i> = 384) se preentrenó por autodestilación con 142 M imágenes sin etiquetas. <b>CLIP ViT-B/16</b> (<i>d</i> = 512) y <b>ViT-L/14</b> (<i>d</i> = 768) se preentrenaron de forma contrastiva con 400 M pares de imagen y texto.</div>
         <div class="mat" style="font-size:25px">𝓛<sub>CLIP</sub> = −<span class="frac"><span>1</span><span><i>N</i></span></span><span class="op">Σ</span><sub><i>i</i></sub> log <span class="frac"><span>exp(⟨<i>u<sub>i</sub></i>, <i>t<sub>i</sub></i>⟩/<i>τ</i>)</span><span><span class="op">Σ</span><sub><i>j</i></sub> exp(⟨<i>u<sub>i</sub></i>, <i>t<sub>j</sub></i>⟩/<i>τ</i>)</span></span></div>
-        <div class="def">Enfoque de Ojha, Li y Lee (2023). Clasificador elegido con validación cruzada agrupada.</div>
+        <div class="def">Enfoque de Ojha, Li y Lee (2023), con el clasificador elegido por validación cruzada agrupada.</div>
       </div>
       <div class="panel aparece an" style="transition-delay:.9s">
-        <h3><span class="tag-fam" style="background:var(--vitB)"></span>Nivel B: ViT-Small/16 con fine-tuning</h3>
-        <div class="def">Se actualiza θ completo. Pesos de ImageNet-21k → 1k · AdamW (η<sub>cabeza</sub> = 5·10⁻⁴, η<sub>cuerpo</sub> = 5·10⁻⁵) · weight decay 0.05 · mismo esquema que la ResNet-50, máx. 8 épocas.</div>
+        <h3><span class="tag-fam" style="background:var(--vitB)"></span>Nivel B con ViT-Small/16 y fine-tuning</h3>
+        <div class="def">Aquí sí se actualiza θ completo. Se parte de pesos de ImageNet-21k ajustados a 1k y se entrena con AdamW (η<sub>cabeza</sub> = 5·10⁻⁴, η<sub>cuerpo</sub> = 5·10⁻⁵), weight decay de 0.05 y el mismo esquema que la ResNet-50, con máximo 8 épocas.</div>
       </div>
     </div>
   </div>
-  <aside class="notas">Diferencia clave con la CNN: interacción global entre parches desde la primera capa. Nivel A no modifica la red; Nivel B sí. Aquí va su analogía.</aside>
+  <aside class="notas">La diferencia con la CNN es que cada parche se relaciona con todos los demás desde la primera capa. El Nivel A no modifica la red y el Nivel B sí. Analogía del rompecabezas y del experto que ya sabe mirar.</aside>
 </section>
 
 <!-- ================= 8. COMPARACIÓN GENERAL ================= -->
 <section class="slide" data-sec="03 // RESULTADOS">
-  <div class="kicker decode">Comparación general · conjunto de prueba (n = 1,662)</div>
-  <h2>Las redes profundas superan <em>con claridad</em> al modelo base</h2>
+  <div class="kicker decode">Resultados · conjunto de prueba (n = 1,662)</div>
+  <h2>Comparación de los <em>modelos</em></h2>
   <div class="fila">
     <div class="col" style="flex:1.55"><div id="g-comparacion"></div></div>
     <div class="col" style="flex:.6;display:flex;flex-direction:column;gap:24px;padding-top:30px">
       <div class="panel aparece an" style="transition-delay:1.4s"><div class="nota">MEJOR MODELO BASE</div>
         <div style="font-family:var(--f-tit);font-size:72px;color:var(--base);font-weight:700">0.945</div><p style="font-size:22px">SVM-RBF</p></div>
       <div class="panel aparece an" style="transition-delay:1.7s"><div class="nota">REDES PROFUNDAS</div>
-        <div style="font-family:var(--f-tit);font-size:72px;color:var(--ink);font-weight:700">0.995–0.998</div><p style="font-size:22px">ResNet-50 · CLIP ViT-L/14 · ViT-Small</p></div>
-      <p class="nota aparece an" style="transition-delay:2s">Con CLIP ViT-L/14 hasta una regresión logística llega a 0.995: las clases son casi linealmente separables en ese embedding.</p>
+        <div style="font-family:var(--f-tit);font-size:54px;color:var(--ink);font-weight:700;white-space:nowrap;line-height:1.35">0.995 a 0.998</div><p style="font-size:22px">ResNet-50 · CLIP ViT-L/14 · ViT-Small</p></div>
+      <p class="nota aparece an" style="transition-delay:2s">Con CLIP ViT-L/14 hasta una regresión logística llega a 0.995, lo que indica que las clases son casi linealmente separables en ese embedding.</p>
     </div>
   </div>
-  <aside class="notas">XGBoost y RF memorizan (AUC train = 1.0) y caen 0.06–0.07 en prueba. En el Nivel A el extractor importa más que el clasificador: DINOv2 no pasa de 0.938.</aside>
+  <aside class="notas">XGBoost y Random Forest memorizan el entrenamiento (AUC de 1.0) y caen entre 0.06 y 0.07 en prueba. En el Nivel A importa más el extractor que el clasificador, ya que DINOv2 no pasa de 0.938.</aside>
 </section>
 
 <!-- ================= 9. ROC ================= -->
 <section class="slide" data-sec="03 // RESULTADOS">
-  <div class="kicker decode">Curvas ROC · conjunto de prueba</div>
-  <h2>Dentro de la distribución, los profundos <em>empatan</em></h2>
+  <div class="kicker decode">Resultados</div>
+  <h2>Curvas ROC en el conjunto de <em>prueba</em></h2>
   <div class="fila">
     <div class="col" style="flex:1.3"><div id="g-roc"></div></div>
     <div class="col" style="flex:.7;padding-top:20px">
       <div class="panel"><div id="ley-roc"></div></div>
-      <p class="nota" style="margin-top:22px">Eje x en escala logarítmica para separar las curvas en la región de pocos falsos positivos.</p>
-      <p style="font-size:24px;margin-top:18px">Los modelos con fine-tuning tienen recall ≈ 0.995 pero precisión 0.935–0.946: casi nunca dejan pasar una falsa, a costa de marcar algunas reales.</p>
+      <p class="nota" style="margin-top:22px">El eje x está en escala logarítmica para separar las curvas donde hay pocos falsos positivos.</p>
+      <p style="font-size:24px;margin-top:18px">Los modelos con fine-tuning tienen un recall cercano a 0.995 y una precisión de 0.935 a 0.946, es decir, casi nunca dejan pasar una falsa pero marcan como falsas algunas reales.</p>
     </div>
   </div>
-  <aside class="notas">Las tres curvas profundas son prácticamente indistinguibles; la del SVM queda claramente debajo con pocos falsos positivos. La diferencia real aparece fuera de la distribución.</aside>
+  <aside class="notas">Las tres curvas de las redes profundas casi se enciman y la del SVM queda claramente abajo. La diferencia entre las redes aparece hasta que se prueban con imágenes distintas a las de entrenamiento.</aside>
 </section>
 
 <!-- ================= 10a. RESOLUCIONES NO VISTAS ================= -->
 <section class="slide" data-sec="03 // GENERALIZACIÓN">
-  <div class="kicker decode">Generalización · resoluciones no vistas</div>
-  <h2>Fuera de la distribución, <em>CLIP congelado</em> casi no cae</h2>
+  <div class="kicker decode">Generalización</div>
+  <h2>Imágenes con resoluciones <em>no vistas</em></h2>
   <div class="fila">
     <div class="col" style="flex:1.45"><div id="g-extra"></div></div>
     <div class="col" style="flex:.55;padding-top:30px">
       <div class="panel"><div class="leyenda" style="flex-direction:column;gap:14px">
         <span><svg width="22" height="22"><circle cx="11" cy="11" r="8" fill="none" stroke="#A9BCD9" stroke-width="2.5"/></svg> Prueba (512 × 512)</span>
-        <span><svg width="22" height="22"><circle cx="11" cy="11" r="9" fill="#A9BCD9"/></svg> prueba_extra (falsas de 1024 y 1536)</span></div></div>
-      <p style="font-size:24px;margin-top:24px">Los modelos que aprenden huellas de bajo nivel pierden más. Con las falsas de 1536 de Imagen, el recall de la ResNet-50 cae a <b>0.408</b>.</p>
-      <p style="font-size:24px">El mejor en prueba (ViT-Small) <b>no</b> es el que mejor generaliza.</p>
+        <span><svg width="22" height="22"><circle cx="11" cy="11" r="9" fill="#A9BCD9"/></svg> Prueba extra (falsas de 1024 y 1536)</span></div></div>
+      <p style="font-size:24px;margin-top:24px">Los modelos que aprenden huellas de bajo nivel son los que más pierden. Con las falsas de 1536 de Imagen, el recall de la ResNet-50 cae a <b>0.408</b>.</p>
+      <p style="font-size:24px">El mejor modelo en prueba, que es el ViT-Small, <b>no</b> es el que mejor generaliza.</p>
     </div>
   </div>
-  <aside class="notas">prueba_extra: 815 parejas con falsas de alta resolución cuyas reales no aparecen en la partición principal. CLIP ViT-L/14 + LR pierde menos de un punto.</aside>
+  <aside class="notas">La prueba extra tiene 815 parejas con falsas de alta resolución cuyas reales no aparecen en la partición principal. CLIP ViT-L/14 con regresión logística pierde menos de un punto.</aside>
 </section>
 
 <!-- ================= 10b. DEJAR UN GENERADOR FUERA ================= -->
 <section class="slide" data-sec="03 // GENERALIZACIÓN">
-  <div class="kicker decode">Generalización · dejar un generador fuera</div>
-  <h2>Ante un generador <em>nunca visto</em></h2>
+  <div class="kicker decode">Generalización</div>
+  <h2>Un generador que el modelo <em>no conoce</em></h2>
   <div class="fila">
     <div class="col" style="flex:1.45"><div id="g-logo"></div></div>
     <div class="col" style="flex:.55;padding-top:30px">
@@ -494,17 +494,17 @@ table.t tr.tot td{color:var(--ink);font-weight:600;border-bottom:none}
         <span><svg width="22" height="22"><circle cx="11" cy="11" r="8" fill="none" stroke="#A9BCD9" stroke-width="2.5"/></svg> Entrenado con los cuatro</span>
         <span><svg width="22" height="22"><circle cx="11" cy="11" r="9" fill="#A9BCD9"/></svg> Sin ese generador</span>
         <span><i style="background:var(--base)"></i>SVM-RBF</span><span><i style="background:var(--vitA)"></i>CLIP ViT-L/14 + LR</span></div></div>
-      <p style="font-size:24px;margin-top:24px">AUC promedio: <b style="color:var(--vitA)">0.978</b> vs <b style="color:var(--base)">0.884</b>.</p>
-      <p style="font-size:24px">Sin GLIDE, el AUC sigue en 0.944 pero con umbral 0.5 sólo detecta el <b class="fake">42.7 %</b>: el orden se conserva, la calibración no.</p>
+      <p style="font-size:24px;margin-top:24px">El AUC promedio es de <b style="color:var(--vitA)">0.978</b> contra <b style="color:var(--base)">0.884</b>.</p>
+      <p style="font-size:24px">Sin GLIDE el AUC sigue en 0.944, pero con umbral de 0.5 solo detecta el <b class="fake">42.7 %</b>. El orden de las probabilidades se conserva aunque la calibración no.</p>
     </div>
   </div>
-  <aside class="notas">Se reentrena con tres generadores y se vuelve a buscar hiperparámetros en cada pliegue. GLIDE es el más antiguo y distinto del grupo. Recalibrar el umbral con pocas imágenes del generador nuevo es una mejora directa.</aside>
+  <aside class="notas">Se reentrena con tres generadores y se vuelven a buscar los hiperparámetros en cada caso. GLIDE es el más antiguo y el más distinto del grupo. Recalibrar el umbral con pocas imágenes del generador nuevo sería una mejora directa.</aside>
 </section>
 
 <!-- ================= 11. AUDITORÍA Y ROBUSTEZ ================= -->
 <section class="slide" data-sec="03 // AUDITORÍA">
-  <div class="kicker decode">Auditoría de fugas y robustez</div>
-  <h2>¿Fuga, atajo o <em>señal real</em>?</h2>
+  <div class="kicker decode">Validación</div>
+  <h2>Revisión de fugas y <em>robustez</em></h2>
   <div class="fila">
     <div class="col panel" style="flex:.8">
       <h3>Auditoría</h3>
@@ -513,33 +513,33 @@ table.t tr.tot td{color:var(--ink);font-weight:600;border-bottom:none}
         <tr class="aparece an" style="transition-delay:.3s"><td>Parejas separadas</td><td class="n">0 ✓</td></tr>
         <tr class="aparece an" style="transition-delay:.5s"><td>Archivos idénticos (MD5) entre conjuntos</td><td class="n">0 ✓</td></tr>
         <tr class="aparece an" style="transition-delay:.7s"><td>Casi duplicados de la misma clase entre conjuntos</td><td class="n">0 ✓</td></tr>
-        <tr class="aparece an" style="transition-delay:.9s"><td>AUC de un bosque <b>sólo con metadatos</b> del archivo</td><td class="n" style="color:var(--cyan)">0.656</td></tr>
+        <tr class="aparece an" style="transition-delay:.9s"><td>AUC de un bosque <b>solo con metadatos</b> del archivo</td><td class="n" style="color:var(--cyan)">0.656</td></tr>
       </table>
-      <p style="font-size:22px;margin-top:16px">Tras recomprimir todo a JPEG, las falsas de DALL·E 3 que eran PNG/WEBP se siguen detectando entre 97.1 % y 98.5 %: <b>el formato no es un atajo</b>.</p>
+      <p style="font-size:22px;margin-top:16px">Al recomprimir todo a JPEG, las falsas de DALL·E 3 que eran PNG o WEBP se siguen detectando entre 97.1 % y 98.5 %, por lo tanto <b>el formato no es un atajo</b>.</p>
     </div>
     <div class="col" style="flex:1.2">
       <div id="g-robustez"></div>
     </div>
   </div>
-  <aside class="notas">Misma perturbación a reales y falsas de prueba, sin reentrenar. JPEG y reescalado cambian el AUC ≤ 0.011. El desenfoque borra las altas frecuencias: accuracy cae a 0.55–0.72 porque casi todas las reales pasan a "fake".</aside>
+  <aside class="notas">Se aplica la misma perturbación a reales y falsas de prueba sin reentrenar. La compresión JPEG y el reescalado cambian el AUC a lo mucho 0.011. El desenfoque borra las altas frecuencias y la accuracy cae a valores de 0.55 a 0.72, ya que casi todas las reales pasan a falsas.</aside>
 </section>
 
 <!-- ================= 12. SESGO DE LA CLASE REAL ================= -->
 <section class="slide" data-sec="03 // DISCUSIÓN">
-  <div class="kicker decode">Discusión · homogeneidad de la clase real</div>
-  <h2>El fine-tuning aprende un concepto <em>estrecho</em> de «real»</h2>
+  <div class="kicker decode">Discusión</div>
+  <h2>Sesgo en la clase <em>real</em></h2>
   <div class="fila">
     <div class="col" style="flex:1.35"><div id="g-sesgo"></div></div>
     <div class="col" style="flex:.65;padding-top:20px">
       <div class="panel"><div class="leyenda" style="flex-direction:column;gap:14px">
         <span><i style="background:var(--gris)"></i>Reescaladas a 512 (n = 1,654)</span>
         <span><i style="background:var(--rojo)"></i>Resolución original (n = 7)</span></div></div>
-      <p style="font-size:24px;margin-top:24px">% de reales de validación y prueba clasificadas como <b class="fake">fake</b>.</p>
-      <p style="font-size:24px">No es una fuga (el procesamiento es igual en entrenamiento y prueba), pero el desempeño se apoya en lo homogénea que es la clase real. <b>CLIP congelado es el menos afectado.</b></p>
-      <p class="nota">Evidencia basada en sólo 7 imágenes.</p>
+      <p style="font-size:24px;margin-top:24px">Porcentaje de reales de validación y prueba clasificadas como <b class="fake">fake</b>.</p>
+      <p style="font-size:24px">No es una fuga, ya que el procesamiento es igual en entrenamiento y prueba, pero el desempeño se apoya en lo homogénea que es la clase real. <b>CLIP congelado es el menos afectado.</b></p>
+      <p class="nota">La evidencia se basa en solo 7 imágenes.</p>
     </div>
   </div>
-  <aside class="notas">Casi todas las reales de COCO/Flickr30k se reescalaron a 512 al construir DeepGuardDB; sólo 18 conservan su resolución original. Los modelos con fine-tuning asocian "real" con ese procesamiento.</aside>
+  <aside class="notas">Casi todas las reales de COCO y Flickr30k se reescalaron a 512 al construir DeepGuardDB y solo 18 conservan su resolución original. Los modelos con fine-tuning asocian lo real con ese procesamiento.</aside>
 </section>
 
 <!-- ================= 13. CONCLUSIONES ================= -->
@@ -552,12 +552,9 @@ table.t tr.tot td{color:var(--ink);font-weight:600;border-bottom:none}
     <div class="stat panel"><div class="num" data-cuenta="0.986" data-dec="3">0.986</div><div class="lab">AUC con resoluciones no vistas</div></div>
     <div class="stat panel"><div class="num" data-cuenta="0.978" data-dec="3">0.978</div><div class="lab">AUC medio con un generador fuera</div></div>
   </div>
-  <ul class="lista">
-    <li class="aparece an" style="transition-delay:.4s">Las representaciones aprendidas superan a las características hechas a mano: <b>0.945 → 0.995–0.998</b>.</li>
-    <li class="aparece an" style="transition-delay:.7s">Dentro de la distribución los profundos empatan; <b>la diferencia aparece fuera de ella</b>, y ahí gana CLIP congelado con el clasificador más simple.</li>
-    <li class="aparece an" style="transition-delay:1s">Sin fugas ni atajos por formato, pero todos dependen de las altas frecuencias. <b>Trabajo futuro:</b> aumento con desenfoque y recompresión, recalibrar el umbral ante generadores nuevos y probar reales de otras fuentes.</li>
-  </ul>
-  <aside class="notas">Se elige CLIP ViT-L/14 + LR aunque el ViT-Small tenga el AUC de prueba más alto (0.998), porque es el más robusto fuera de distribución y el menos afectado por el sesgo de la clase real.</aside>
+  <p class="aparece an" style="transition-delay:.4s;margin-bottom:18px">Las representaciones que aprenden las redes superan a las características hechas a mano, ya que el AUC pasa de <b>0.945</b> a valores entre <b>0.995 y 0.998</b>. En la prueba normal las redes profundas quedan casi empatadas, por lo tanto <b>la diferencia aparece con imágenes que no se parecen a las de entrenamiento</b>, y ahí gana CLIP congelado con el clasificador más simple.</p>
+  <p class="aparece an" style="transition-delay:.8s">No encontramos fugas ni atajos por formato, aunque todos los modelos dependen de las altas frecuencias. Como trabajo futuro queda entrenar con desenfoque y recompresión, recalibrar el umbral ante generadores nuevos y probar con fotos reales de otras fuentes.</p>
+  <aside class="notas">Se elige CLIP ViT-L/14 con regresión logística aunque el ViT-Small tenga el AUC de prueba más alto (0.998), debido a que es el más robusto con imágenes nuevas y el menos afectado por el sesgo de la clase real.</aside>
 </section>
 
 <!-- ================= 14. PREGUNTAS ================= -->
@@ -567,7 +564,7 @@ table.t tr.tot td{color:var(--ink);font-weight:600;border-bottom:none}
     <h1 style="font-size:150px;margin:20px 0"><span class="glitch" data-texto="¿PREGUNTAS?">¿PREGUNTAS?</span></h1>
     <p class="mono" style="font-size:24px">github · Proyecto_ML_Clasificador_Imagenes_IA_vs_Humanos · DeepGuardDB (Reghioua et al., 2024)</p>
   </div>
-  <aside class="notas">Diapositivas de respaldo a continuación: métricas completas, AUC por generador, matrices de confusión, importancia de características y transformaciones.</aside>
+  <aside class="notas">Después siguen las diapositivas de respaldo con las métricas completas, el AUC por generador, las matrices de confusión, la importancia de las características y las transformaciones.</aside>
 </section>
 
 <!-- ================= RESPALDO ================= -->
@@ -578,7 +575,7 @@ table.t tr.tot td{color:var(--ink);font-weight:600;border-bottom:none}
     <tr><th>Familia</th><th>Modelo</th><th>AUC train</th><th>AUC val</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1 macro</th><th>AUC test</th></tr>
     <tbody id="t-completa"></tbody>
   </table>
-  <p class="nota" style="margin-top:14px">Columnas 5 a 9 sobre el conjunto de prueba, umbral 0.5. Selección de modelos sólo con validación.</p>
+  <p class="nota" style="margin-top:14px">Las columnas 5 a 9 son del conjunto de prueba con umbral de 0.5. Los modelos se eligieron solo con validación.</p>
 </section>
 
 <section class="slide" data-sec="A2 // RESPALDO">
@@ -592,7 +589,7 @@ table.t tr.tot td{color:var(--ink);font-weight:600;border-bottom:none}
       <tr><td>CLIP ViT-L/14 + MLP</td><td class="n">0.9938</td><td class="n">0.9999</td><td class="n">0.9915</td><td class="n">0.9995</td></tr>
       <tr><td>ViT-Small (fine-tuning)</td><td class="n">0.9963</td><td class="n">0.9985</td><td class="n">0.9987</td><td class="n">1.0000</td></tr>
     </table>
-    <p style="font-size:24px;margin-top:24px">SD es el más difícil para el modelo base (0.918): es el más numeroso y mezcla cuatro tandas de generación. GLIDE es el más fácil (0.993), coherente con su espectro tan distinto. Con modelos profundos todos superan 0.99.</p></div>
+    <p style="font-size:24px;margin-top:24px">Stable Diffusion es el más difícil para el modelo base (0.918) debido a que es el más numeroso y mezcla cuatro tandas de generación. GLIDE es el más fácil (0.993), lo cual coincide con su espectro tan distinto. Con las redes profundas todos superan 0.99.</p></div>
     <div class="col panel"><h3>Importancia por familia de características</h3><div id="g-importancia"></div>
       <p class="nota">Caída del AUC de validación al permutar cada familia (modelo base).</p></div>
   </div>
@@ -602,27 +599,27 @@ table.t tr.tot td{color:var(--ink);font-weight:600;border-bottom:none}
   <div class="respaldo-tag">RESPALDO</div>
   <h2 style="font-size:48px">Matrices de confusión normalizadas en prueba</h2>
   <div class="fig-clara"><img src="__IMG_FIG28__" alt="Matrices de confusión"></div>
-  <p style="font-size:24px;margin-top:24px">ViT-Small: 52 errores en 1,662 imágenes (47 falsos positivos, 5 falsos negativos). Más de la mitad de los falsos positivos son fotos de COCO con compresión fuerte, desenfoque o colores lavados.</p>
+  <p style="font-size:24px;margin-top:24px">El ViT-Small comete 52 errores en 1,662 imágenes, 47 falsos positivos y 5 falsos negativos. Más de la mitad de los falsos positivos son fotos de COCO con compresión fuerte, desenfoque o colores lavados.</p>
 </section>
 
 <section class="slide" data-sec="A4 // RESPALDO">
   <div class="respaldo-tag">RESPALDO</div>
-  <h2 style="font-size:48px">Transformaciones: antes y después</h2>
+  <h2 style="font-size:48px">Transformaciones antes y después</h2>
   <div class="fig-clara"><img src="__IMG_FIG13__" alt="Transformaciones"></div>
-  <p class="nota" style="margin-top:16px">Línea roja: recorte del 10 % inferior. Cuadro amarillo: recorte central de 224. Fila 2: recortes aleatorios de entrenamiento; fila 3: recorte central de evaluación.</p>
+  <p class="nota" style="margin-top:16px">La línea roja marca el recorte del 10 % inferior y el cuadro amarillo el recorte central de 224. La fila 2 muestra recortes aleatorios de entrenamiento y la fila 3 el recorte central de evaluación.</p>
 </section>
 
 <section class="slide" data-sec="A5 // RESPALDO">
   <div class="respaldo-tag">RESPALDO</div>
-  <h2 style="font-size:48px">Configuración experimental y reproducibilidad</h2>
+  <h2 style="font-size:48px">Configuración y reproducibilidad</h2>
   <div class="fila">
     <div class="col panel"><ul class="lista">
-      <li>Hiperparámetros del modelo base: búsqueda aleatoria (XGBoost, RF) o en malla (SVM) con CV de 5 pliegues agrupada por foto real.</li>
-      <li>StandardScaler dentro del Pipeline del SVM: se ajusta sólo con cada pliegue de entrenamiento.</li>
-      <li>Checkpoints y representante de cada familia elegidos con validación; prueba usada una sola vez.</li>
+      <li>Los hiperparámetros del modelo base se buscaron de forma aleatoria (XGBoost y RF) o en malla (SVM) con validación cruzada de 5 pliegues agrupada por foto real.</li>
+      <li>El StandardScaler vive dentro del Pipeline del SVM, así que se ajusta solo con cada pliegue de entrenamiento.</li>
+      <li>Los checkpoints y el representante de cada familia se eligieron con validación y el conjunto de prueba se usó una sola vez.</li>
     </ul></div>
     <div class="col panel"><ul class="lista">
-      <li>Semilla <span class="mono cy">random_state = 42</span> en Python, NumPy, scikit-learn y PyTorch; cuDNN determinista.</li>
+      <li>Semilla <span class="mono cy">random_state = 42</span> en Python, NumPy, scikit-learn y PyTorch, con cuDNN determinista.</li>
       <li>GTX 1070 (8 GB) · Python 3.12 · PyTorch 2.7.1 (CUDA 11.8) · scikit-learn 1.8 · XGBoost 3.4 · timm 1.0 · open_clip 4.2.</li>
       <li><span class="mono cy">python proyecto_final.py</span> reproduce todas las métricas con las cachés en ≈ 6 min.</li>
     </ul></div>
@@ -692,14 +689,14 @@ function ejeX(g,x,y0,y1,ticks,fmt){const ej=E('g',{class:'ejes'},g);
 (function(){
   const d=[['Entrenamiento',7738,'#5CE1E6'],['Validación',1660,'#3A9AA8'],['Prueba',1662,'#2B607A']];
   const W=920,H=200,s=lienzo('g-particion',W,H),tot=11060;let x=0;
-  E('text',{x:0,y:24,fill:'#A9BCD9','font-size':22},s,'Partición principal: 11,060 imágenes (70 / 15 / 15)');
+  E('text',{x:0,y:24,fill:'#A9BCD9','font-size':22},s,'Partición principal de 11,060 imágenes (70 / 15 / 15)');
   d.forEach(([n,v,c],i)=>{const w=(W)*v/tot-3;
     const r=E('rect',{x:x,y:40,width:w,height:56,rx:4,fill:c,class:'crece-x an',style:`transition-delay:${.9+.35*i}s`},s);
     conTip(r,`${n}: <b>${v.toLocaleString('en-US')}</b> imágenes`);
     E('text',{x:x+w/2,y:76,'text-anchor':'middle',fill:'#060D1C','font-size':22,'font-weight':600,'font-family':'Consolas,monospace',class:'pop an',style:`transition-delay:${1.4+.35*i}s`},s,v.toLocaleString('en-US'));
     x+=w+3});
   const r=E('rect',{x:0,y:126,width:W*1630/tot,height:40,rx:4,fill:'none',stroke:'#FF6B8B','stroke-width':2,'stroke-dasharray':'6 5',class:'crece-x an',style:'transition-delay:2.2s'},s);
-  E('text',{x:W*1630/tot+16,y:154,fill:'#FF6B8B','font-size':22,class:'pop an',style:'transition-delay:2.6s'},s,'prueba_extra: 1,630 (resoluciones no vistas, aparte)');
+  E('text',{x:W*1630/tot+16,y:154,fill:'#FF6B8B','font-size':22,class:'pop an',style:'transition-delay:2.6s'},s,'Prueba extra con 1,630 imágenes de resoluciones no vistas');
 })();
 
 // ---------- Comparación general: lollipop AUC test ----------
@@ -763,8 +760,8 @@ function dumbbell(id,filas,{min,max,ticks,etq,izq=320,W=1100,rowH=74,alto=null})
 (function(){
   const ids=['SVM-RBF','XGBoost','ResNet-50','ViT-Small (fine-tuning)','CLIP ViT-B/16 + LR','CLIP ViT-L/14 + MLP','CLIP ViT-L/14 + LR'];
   const filas=ids.map(n=>{const m=MODELOS.find(r=>r[1]===n);return {n,fam:m[0],a:m[8],b:m[9],resalta:n===ELEGIDO,
-    tip:`${n}<br>prueba ${f3(m[8])} → prueba_extra <b>${f3(m[9])}</b><br>caída ${(m[8]-m[9]).toFixed(3)}`}});
-  dumbbell('g-extra',filas,{min:.78,max:1.0,ticks:[.80,.85,.90,.95,1.0],etq:'AUC-ROC · el eje inicia en 0.78 · etiqueta = caída'});
+    tip:`${n}<br>prueba ${f3(m[8])} → prueba extra <b>${f3(m[9])}</b><br>caída ${(m[8]-m[9]).toFixed(3)}`}});
+  dumbbell('g-extra',filas,{min:.78,max:1.0,ticks:[.80,.85,.90,.95,1.0],etq:'AUC-ROC · el eje inicia en 0.78 · la etiqueta indica la caída'});
 })();
 // ---------- Dejar un generador fuera ----------
 (function(){
